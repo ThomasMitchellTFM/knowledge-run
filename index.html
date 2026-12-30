@@ -1,21 +1,965 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knowledge Run — Classroom Edition</title>
-<style>
-:root{color-scheme:dark;--ink:#f5fbff;--muted:#a9c2d5;--panel:#0c2134;--line:#ffffff22;--green:#54f0ab}*{box-sizing:border-box}body{margin:0;background:#081827;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #ffffff28;background:#18364c;border-radius:10px;padding:9px 13px;font-weight:650}button:hover{background:#28506c}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #67d9ff;outline-offset:2px}button.primary{background:#52e3a3;color:#072b22;border:0;font-weight:850}button.primary:hover{background:#91ffca}button:disabled{opacity:.4;cursor:default}.shell{max-width:1800px;margin:auto;display:flex;flex-direction:column;min-height:100vh}.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;background:#0b2031;border-bottom:1px solid var(--line);flex-wrap:wrap}.brand{font-size:16px;font-weight:850;letter-spacing:.1em;white-space:nowrap;margin-right:auto}.brand b{color:#57f3b2}.toolbar button{font-size:14px}.stage{position:relative;isolation:isolate;overflow:hidden;min-height:480px;flex:1;aspect-ratio:16/9;max-height:calc(100vh - 107px);background:#61cffa}canvas{position:absolute;width:100%;height:100%;display:block}.hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:18px 24px;display:flex;align-items:center;gap:15px;background:linear-gradient(#051e399c,transparent);pointer-events:none}.hudlabel{font-size:clamp(11px,1.2vw,16px);font-weight:850;letter-spacing:.09em;text-shadow:0 2px 6px #0008;white-space:nowrap}.track{height:13px;flex:1;background:#092c4d99;border:2px solid #ffffffa0;border-radius:99px;overflow:hidden}.fill{height:100%;width:0%;background:linear-gradient(90deg,#6a56ff,#a45dff,#5af9b4);transition:width .2s linear;border-radius:99px}.distance{font-size:clamp(18px,2.1vw,32px);font-weight:900;text-shadow:0 2px 5px #0009;font-variant-numeric:tabular-nums;white-space:nowrap}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 24px 48px;pointer-events:none}.panel{pointer-events:auto;background:linear-gradient(150deg,#0b2541f5,#101e36f5);border:1px solid #d0ecff45;box-shadow:0 15px 70px #06122175;border-radius:24px;padding:clamp(16px,2.7vw,38px);width:min(900px,95%);text-align:center}.panel[hidden],.banner[hidden],.veil[hidden],.flash[hidden]{display:none}.kicker{letter-spacing:.14em;text-transform:uppercase;color:#8fe5ff;font-size:clamp(11px,1.3vw,16px);font-weight:800}.hero h1{font-size:clamp(34px,6vw,85px);margin:6px 0 0;line-height:.95;letter-spacing:-.055em}.hero h1 span{color:#54f0ab}.hero p{font-size:clamp(15px,1.65vw,23px);color:#c4d9eb;max-width:630px;margin:16px auto 20px;line-height:1.4}.movelegend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px auto 22px}.chip{border-radius:8px;padding:8px 13px;background:#ffffff12;border:1px solid #ffffff28;font-weight:750;font-size:clamp(13px,1.3vw,18px)}.hero .primary{padding:13px 30px;font-size:21px}.question{max-width:1050px;width:95%;padding:clamp(15px,2.2vw,30px)}.qtop{display:flex;align-items:center;gap:10px;justify-content:space-between}.timer{display:flex;align-items:center;gap:9px;font-weight:800;color:#e0edff}.count{border:2px solid #8fe5ff;border-radius:50%;width:45px;height:45px;display:grid;place-items:center;font-size:23px;font-variant-numeric:tabular-nums}.question h2{font-size:clamp(23px,3.25vw,47px);line-height:1.12;margin:10px 0 17px;overflow-wrap:anywhere}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.option{display:flex;align-items:center;min-height:clamp(68px,9.2vh,105px);gap:12px;padding:10px 13px;border-radius:13px;background:var(--bg);border:2px solid var(--accent);box-shadow:inset 0 0 25px #0002;transition:opacity .2s;overflow-wrap:anywhere}.option .arrow{font-size:clamp(30px,4vw,60px);font-weight:950;line-height:1;min-width:1em;text-align:center}.option .label{display:block;font-size:clamp(10px,1.05vw,15px);letter-spacing:.12em;font-weight:900;color:#ffffffdc}.option .answer{display:block;font-size:clamp(17px,2.3vw,32px);font-weight:800;line-height:1.12;margin-top:3px}.prompt{font-size:clamp(14px,1.5vw,20px);color:#ccdef2;margin:15px 0 0;font-weight:750}.question.act{border:3px solid #ffe166}.question.act .prompt{color:#ffe166}.banner{position:absolute;top:15%;left:50%;transform:translateX(-50%);max-width:90%;text-align:center;padding:12px 25px;border-radius:15px;border:2px solid #abffd8;background:#09283bed;box-shadow:0 8px 25px #001e4270;z-index:3;pointer-events:none}.banner strong{display:block;font-size:clamp(22px,4vw,54px);color:#7effc2;line-height:1.1}.banner span{display:block;margin-top:5px;font-size:clamp(15px,1.8vw,24px);font-weight:750}.bottomcue{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(17px,2.4vw,30px);font-weight:950;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 3px 10px #00315c,0 1px 3px #000;white-space:nowrap;pointer-events:none}.bottomcue:empty{display:none}.pausebadge{position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:5;background:#0b2137f2;border:2px solid #fff5;padding:10px 20px;border-radius:12px;font-size:22px;font-weight:850;pointer-events:none}.pausebadge[hidden]{display:none}.footer{display:flex;align-items:center;gap:12px;padding:9px 16px;color:#adc4d4;font-size:12px;background:#0b2031;flex-wrap:wrap}.footer .status{margin-left:auto;color:#83f4ba}.veil{position:fixed;inset:0;background:#000a;z-index:10;display:grid;place-items:center;padding:16px}.dialog{background:#112a40;border:1px solid #ffffff35;border-radius:17px;padding:22px;width:min(680px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 6px}.dialog p{color:#b6cfe0;line-height:1.45;margin:8px 0;font-size:14px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.settings label{display:grid;gap:5px;font-size:13px;color:#c9deec;font-weight:700}.settings input,.settings select,textarea{width:100%;background:#081b2b;border:1px solid #ffffff33;color:#e7f6ff;border-radius:8px;padding:9px}textarea{height:125px;resize:vertical;font:13px ui-monospace,Consolas,monospace;white-space:pre}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.feedback{min-height:20px;color:#93ffbe;font-size:13px;font-weight:700;white-space:pre-wrap}.feedback.error{color:#ffc0a8}.dialog .close{float:right}.small{font-size:12px;color:#a7c1d6}.finish h2{font-size:clamp(36px,5vw,65px);line-height:1.1;margin:6px 0}.finish p{font-size:clamp(16px,2vw,26px)}.flash{position:absolute;inset:0;pointer-events:none;border:8px solid #7affc0;box-shadow:inset 0 0 65px #79ffc555;z-index:2}.stage:fullscreen{max-height:none;width:100%;height:100%;aspect-ratio:auto}.stage:fullscreen .fs-hint{display:block}.fs-hint{display:none;position:absolute;bottom:8px;right:12px;color:#fff9;font-size:11px}.shell:fullscreen{max-width:none;height:100%;background:#081827}.shell:fullscreen .stage{max-height:none;aspect-ratio:auto;min-height:0}.shell:fullscreen .footer{display:none}@media(max-width:700px){.stage{min-height:460px;max-height:none;aspect-ratio:auto}.toolbar{padding:8px}.brand{width:100%}.toolbar button{font-size:12px;padding:7px}.hud{padding:12px;gap:8px}.overlay{padding:52px 10px 35px}.panel{width:100%;border-radius:15px}.option{gap:6px;padding:8px;min-height:75px}.option .arrow{font-size:30px}.question h2{font-size:25px}.count{height:34px;width:34px;font-size:18px}.settings{grid-template-columns:1fr}.footer .status{margin-left:0}}
-.outcomes{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(1000px,94%);z-index:4;pointer-events:none}.outcomes[hidden]{display:none}.outcome{background:#142238ed;border:2px solid #fb8c8c;border-radius:10px;padding:8px 5px;text-align:center;line-height:1.15;font-size:clamp(11px,1.4vw,19px);font-weight:750}.outcome b{display:block;font-size:clamp(14px,2vw,25px);margin-bottom:3px}.outcome.safe{border-color:#6bffb0;background:#104630ed}.outcome:not(.safe) b{color:#ffb2b2}.outcome.safe b{color:#9bffca}.banner{top:11%}.banner strong{font-size:clamp(20px,3.3vw,44px)}
-</style></head><body><main class="shell" id="shell">
-<header class="toolbar"><div class="brand">KNOWLEDGE <b>RUN</b> <span style="font-size:10px;color:#95adbf;letter-spacing:0">POC 03 · V3.1</span></div><button id="startBtn" class="primary">Start</button><button id="pauseBtn" disabled>Pause</button><button id="skipBtn" disabled>Next phase</button><button id="resetBtn">Restart</button><button id="settingsBtn">Questions &amp; settings</button><button id="fullBtn">Full screen</button></header>
-<section class="stage" id="stage" aria-label="Knowledge Run game"><canvas id="world" aria-hidden="true"></canvas><div class="hud"><span class="hudlabel" id="progressLabel">SKY ISLANDS · 0/10</span><div class="track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="fill" id="progressFill"></div></div><div class="distance" id="distance">0 m</div></div>
-<div class="flash" id="flash" hidden></div><div class="overlay"><div class="panel hero" id="intro"><div class="kicker">Classroom movement challenge</div><h1>KNOWLEDGE<br><span>RUN</span></h1><p>Run in place. Stop and think. When the countdown ends, commit to your movement. Watch the trap course to see which choice survives!</p><div class="movelegend"><span class="chip">↑ JUMP</span><span class="chip">↓ DUCK</span><span class="chip">← LEAN LEFT</span><span class="chip">→ LEAN RIGHT</span></div><button id="heroStart" class="primary">Let's run!</button><p class="small" id="introBank" style="font-size:13px;margin-bottom:0">10 science questions · Offline · No student devices</p></div>
-<div class="panel question" id="question" hidden><div class="qtop"><span class="kicker" id="qnumber">CHECKPOINT 01</span><div class="timer"><span id="timerLabel">THINK</span><span class="count" id="count">8</span></div></div><h2 id="qtext"></h2><div class="answers" id="answers"></div><p class="prompt" id="prompt">Stay still. Choose your answer.</p></div>
-<div class="panel finish" id="finish" hidden><div class="kicker">Course complete</div><h2>Finish line!</h2><p id="finishText"></p><button id="againBtn" class="primary">Run again</button> <button id="finishSettings">Load another quiz</button></div></div>
-<div class="banner" id="banner" hidden><strong id="revealTitle"></strong><span id="revealText"></span></div><div class="outcomes" id="outcomes" hidden></div><div class="bottomcue" id="bottomcue"></div><div class="pausebadge" id="pauseBadge" hidden>PAUSED</div><span class="fs-hint">Esc to exit full screen</span></section>
-<footer class="footer"><span>Space: start / pause · N: next phase · R: restart · F: full screen</span><span class="status" id="status">Ready · local/offline</span></footer>
-<div class="veil" id="settings" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><button class="close" id="closeSettings" aria-label="Discard unsaved changes and close" title="Discard unsaved changes">✕</button><h2 id="settingsTitle">Teacher controls</h2><p>Import your Baamboozle-style TSV or paste questions below. The correct answer is always the first answer in each row; the game shuffles answer positions.</p><div class="actions"><button id="loadFileBtn">Open TSV file</button><input type="file" id="file" accept=".tsv,.txt,text/plain,text/tab-separated-values" hidden><button id="sampleBtn">Restore sample</button><button id="downloadBtn">Export current TSV</button><button class="primary" id="applyTop">Apply changes</button></div><textarea id="tsv" aria-label="Question bank TSV" spellcheck="false" placeholder="Question [tab] Correct [tab] Wrong 1 [tab] Wrong 2 [tab] Wrong 3 [tab] Explanation (optional)"></textarea><p class="small">5 required columns, optional sixth explanation column. One row per question, no numbering. A header row starting with Question is optional.</p><div class="settings"><label>Running time (seconds)<input id="runSec" type="number" min="3" max="25" value="4"></label><label>Thinking time (seconds)<input id="thinkSec" type="number" min="3" max="45" value="5"></label><label>Movement time (seconds)<input id="actSec" type="number" min="1" max="8" value="1"></label><label>Answer review (seconds)<input id="revealSec" type="number" min="3" max="15" value="3"></label><label>Running speed<select id="speed"><option value="8">Gentle</option><option value="12">Normal</option><option value="17" selected>Fast</option></select></label><label>Question order<select id="order"><option value="shuffle" selected>Shuffle</option><option value="original">Keep original order</option></select></label><label>Reflex-only obstacles<select id="reflex"><option value="off" selected>Off (quiz actions only)</option><option value="on">On (between questions)</option></select></label><label>Scenery<select id="theme"><option value="sky" selected>Sky islands</option><option value="lava">Lava temple</option><option value="space">Neon space</option></select></label><label>Camera movement<select id="cameraMode"><option value="fixed" selected>Fixed / straight ahead (students move)</option><option value="auto">Automatic safe-path animation (V3)</option></select></label><label>Obstacle approach (after question disappears)<select id="approach"><option value="0.75">Very short · 0.75 s</option><option value="1" selected>Short · 1.0 s</option><option value="1.25">Medium · 1.25 s</option><option value="1.65">Original · 1.65 s</option><option value="2">Long · 2.0 s</option></select></label></div><h3 style="margin:18px 0 4px">Announcer</h3><div class="settings"><label>Read questions<select id="speakQ"><option value="off">Off</option><option value="question">Question only</option><option value="all">Question and four options</option></select></label><label>Read answers<select id="speakA"><option value="off">Off</option><option value="answer">Correct answer and movement</option><option value="all">Answer, movement and explanation</option></select></label><label>Voice availability<select id="voiceScope"><option value="local">Offline English voices</option><option value="all">All English voices (may need internet)</option></select></label><label>Question voice<select id="voice"><option value="">Automatic English voice</option></select></label><label>Answer voice<select id="answerVoice"><option value="">Same as question voice</option></select></label><label>Delivery style<select id="style"><option value="energetic">Game-show host</option><option value="adventure">Adventure narrator</option><option value="calm">Clear teacher</option><option value="neutral">Neutral</option></select></label><label>Speaking speed<select id="rate"><option value="0.7">Very slow</option><option value="0.8">Slow</option><option value="0.95" selected>Clear / normal</option><option value="1.05">Lively</option><option value="1.15">Fast</option><option value="1.3">Very fast</option></select></label><label>Pitch adjustment<select id="pitch"><option value="0.75">Lower</option><option value="0.9">Slightly lower</option><option value="1" selected>Default</option><option value="1.15">Brighter</option><option value="1.3">Higher</option></select></label></div><div class="actions"><button id="voiceTest">Preview question voice</button><button id="answerVoiceTest">Preview answer voice</button><span class="small" id="voiceInfo" role="status"></span></div><p class="small">Thinking time begins after question narration. The obstacle plays before the answer is revealed. Fixed camera mode does not track students or animate the correct movement; the view travels straight ahead through the course. The approach setting is time to the centre of the obstacle. Answer narration continues during the next run; a new question interrupts any unfinished answer. Online voices may need internet. No additional voice service is bundled. Click Apply changes to save; settings and the question bank are remembered in this browser when local storage is available.</p><div class="feedback" id="feedback" role="status"></div><div class="actions"><button class="primary" id="applyBtn">Apply changes</button><button id="cancelBtn">Cancel</button></div></section></div></main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id), canvas=$('world'), ctx=canvas.getContext('2d');
-const SAMPLE=`Which of these animals can fly?\tEagle\tDog\tElephant\tCat\tEagles use wings to fly.
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Knowledge Run — Classroom Edition</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f5fbff;
+        --muted: #a9c2d5;
+        --panel: #0c2134;
+        --line: #ffffff22;
+        --green: #54f0ab;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #081827;
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        border: 1px solid #ffffff28;
+        background: #18364c;
+        border-radius: 10px;
+        padding: 9px 13px;
+        font-weight: 650;
+      }
+      button:hover {
+        background: #28506c;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #67d9ff;
+        outline-offset: 2px;
+      }
+      button.primary {
+        background: #52e3a3;
+        color: #072b22;
+        border: 0;
+        font-weight: 850;
+      }
+      button.primary:hover {
+        background: #91ffca;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .shell {
+        max-width: 1800px;
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 16px;
+        background: #0b2031;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-size: 16px;
+        font-weight: 850;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+        margin-right: auto;
+      }
+      .brand b {
+        color: #57f3b2;
+      }
+      .toolbar button {
+        font-size: 14px;
+      }
+      .stage {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: 420px;
+        flex: 1;
+        aspect-ratio: 16/9;
+        max-height: calc(100vh - 107px);
+        background: #61cffa;
+      }
+      canvas {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .hud {
+        position: absolute;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: linear-gradient(#051e399c, transparent);
+        pointer-events: none;
+      }
+      .hudlabel {
+        font-size: clamp(11px, 1.2vw, 16px);
+        font-weight: 850;
+        letter-spacing: 0.09em;
+        text-shadow: 0 2px 6px #0008;
+        white-space: nowrap;
+      }
+      .track {
+        height: 13px;
+        flex: 1;
+        background: #092c4d99;
+        border: 2px solid #ffffffa0;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #6a56ff, #a45dff, #5af9b4);
+        transition: width 0.2s linear;
+        border-radius: 99px;
+      }
+      .distance {
+        font-size: clamp(18px, 2.1vw, 32px);
+        font-weight: 900;
+        text-shadow: 0 2px 5px #0009;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: min(10vh, 68px) 2% 14px;
+        pointer-events: none;
+      }
+      .panel {
+        pointer-events: auto;
+        background: linear-gradient(150deg, #0b2541f5, #101e36f5);
+        border: 1px solid #d0ecff45;
+        box-shadow: 0 15px 70px #06122175;
+        border-radius: 24px;
+        padding: clamp(16px, 2.7vw, 38px);
+        width: min(900px, 95%);
+        text-align: center;
+      }
+      .panel[hidden],
+      .banner[hidden],
+      .veil[hidden],
+      .flash[hidden] {
+        display: none;
+      }
+      .kicker {
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8fe5ff;
+        font-size: clamp(11px, 1.3vw, 16px);
+        font-weight: 800;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 6vw, 85px);
+        margin: 6px 0 0;
+        line-height: 0.95;
+        letter-spacing: -0.055em;
+      }
+      .hero h1 span {
+        color: #54f0ab;
+      }
+      .hero p {
+        font-size: clamp(15px, 1.65vw, 23px);
+        color: #c4d9eb;
+        max-width: 630px;
+        margin: 16px auto 20px;
+        line-height: 1.4;
+      }
+      .movelegend {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 12px auto 22px;
+      }
+      .chip {
+        border-radius: 8px;
+        padding: 8px 13px;
+        background: #ffffff12;
+        border: 1px solid #ffffff28;
+        font-weight: 750;
+        font-size: clamp(13px, 1.3vw, 18px);
+      }
+      .hero .primary {
+        padding: 13px 30px;
+        font-size: 21px;
+      }
+      .question {
+        max-width: 1400px;
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        border-width: 3px;
+        width: 95%;
+        padding: clamp(10px, 1.6vw, 24px);
+      }
+      .qtop {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      .timer {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 800;
+        color: #e0edff;
+      }
+      .count {
+        border: 2px solid #8fe5ff;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        font-variant-numeric: tabular-nums;
+      }
+      .question h2 {
+        font-size: var(--question-size, 32px);
+        line-height: 1.12;
+        margin: 10px 0 17px;
+        overflow-wrap: anywhere;
+      }
+      .answers {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        text-align: left;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        min-height: clamp(68px, 9.2vh, 105px);
+        gap: 12px;
+        padding: 10px 13px;
+        border-radius: 13px;
+        background: var(--bg);
+        border: 2px solid var(--accent);
+        box-shadow: inset 0 0 25px #0002;
+        transition: opacity 0.2s;
+        overflow-wrap: anywhere;
+      }
+      .option .arrow {
+        font-size: clamp(30px, 4vw, 60px);
+        font-weight: 950;
+        line-height: 1;
+        min-width: 1em;
+        text-align: center;
+      }
+      .option .label {
+        display: block;
+        font-size: clamp(10px, 1.05vw, 15px);
+        letter-spacing: 0.12em;
+        font-weight: 900;
+        color: #ffffffdc;
+      }
+      .option .answer {
+        display: block;
+        font-size: var(--answer-size, 28px);
+        font-weight: 800;
+        line-height: 1.12;
+        margin-top: 3px;
+      }
+      .prompt {
+        font-size: clamp(14px, 1.5vw, 20px);
+        color: #ccdef2;
+        margin: 8px 0 0;
+        font-weight: 750;
+      }
+      .question.act {
+        border: 3px solid #ffe166;
+      }
+      .question.act .prompt {
+        color: #ffe166;
+      }
+      .banner {
+        position: absolute;
+        top: 11%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(94%, 1250px);
+        overflow: auto;
+        overflow-wrap: anywhere;
+        text-align: center;
+        padding: 12px 25px;
+        border-radius: 15px;
+        border: 2px solid #abffd8;
+        background: #09283bed;
+        box-shadow: 0 8px 25px #001e4270;
+        z-index: 3;
+        pointer-events: auto;
+      }
+      .banner strong {
+        display: block;
+        font-size: var(--title-size, 44px);
+        color: #7effc2;
+        line-height: 1.1;
+      }
+      .banner span {
+        display: block;
+        margin-top: 5px;
+        font-size: var(--explanation-size, 24px);
+        font-weight: 750;
+      }
+      .bottomcue {
+        position: absolute;
+        bottom: 5%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(17px, 2.4vw, 30px);
+        font-weight: 950;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-shadow:
+          0 3px 10px #00315c,
+          0 1px 3px #000;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .bottomcue:empty {
+        display: none;
+      }
+      .pausebadge {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        background: #0b2137f2;
+        border: 2px solid #fff5;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 850;
+        pointer-events: none;
+      }
+      .pausebadge[hidden] {
+        display: none;
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 16px;
+        color: #adc4d4;
+        font-size: 12px;
+        background: #0b2031;
+        flex-wrap: wrap;
+      }
+      .footer .status {
+        margin-left: auto;
+        color: #83f4ba;
+      }
+      .veil {
+        position: fixed;
+        inset: 0;
+        background: #000a;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+      .dialog {
+        background: #112a40;
+        border: 1px solid #ffffff35;
+        border-radius: 17px;
+        padding: 22px;
+        width: min(680px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        box-shadow: 0 20px 70px #0009;
+      }
+      .dialog h2 {
+        margin: 0 0 6px;
+      }
+      .dialog p {
+        color: #b6cfe0;
+        line-height: 1.45;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 15px 0;
+      }
+      .settings label {
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+        color: #c9deec;
+        font-weight: 700;
+      }
+      .settings input,
+      .settings select,
+      textarea {
+        width: 100%;
+        background: #081b2b;
+        border: 1px solid #ffffff33;
+        color: #e7f6ff;
+        border-radius: 8px;
+        padding: 9px;
+      }
+      textarea {
+        height: 125px;
+        resize: vertical;
+        font:
+          13px ui-monospace,
+          Consolas,
+          monospace;
+        white-space: pre;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      .feedback {
+        min-height: 20px;
+        color: #93ffbe;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: pre-wrap;
+      }
+      .feedback.error {
+        color: #ffc0a8;
+      }
+      .dialog .close {
+        float: right;
+      }
+      .small {
+        font-size: 12px;
+        color: #a7c1d6;
+      }
+      .finish h2 {
+        font-size: clamp(36px, 5vw, 65px);
+        line-height: 1.1;
+        margin: 6px 0;
+      }
+      .finish p {
+        font-size: clamp(16px, 2vw, 26px);
+      }
+      .flash {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border: 8px solid #7affc0;
+        box-shadow: inset 0 0 65px #79ffc555;
+        z-index: 2;
+      }
+      .shell:fullscreen {
+        max-width: none;
+        height: 100%;
+        background: #081827;
+      }
+      .shell:fullscreen .stage {
+        max-height: none;
+        aspect-ratio: auto;
+        min-height: 0;
+      }
+      .shell:fullscreen .footer {
+        display: none;
+      }
+      @media (max-width: 1050px) {
+        .toolbar {
+          gap: 5px;
+          padding: 7px;
+        }
+        .toolbar button {
+          padding: 6px;
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 13px;
+        }
+        .footer {
+          padding: 5px 8px;
+          gap: 4px;
+        }
+        .pausebadge {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 700px) {
+        .stage {
+          min-height: 460px;
+          max-height: none;
+          aspect-ratio: auto;
+        }
+        .toolbar {
+          padding: 8px;
+        }
+        .brand {
+          width: 100%;
+        }
+        .toolbar button {
+          font-size: 12px;
+          padding: 7px;
+        }
+        .hud {
+          padding: 12px;
+          gap: 8px;
+        }
+        .panel {
+          width: 100%;
+          border-radius: 15px;
+        }
+        .option {
+          gap: 6px;
+        }
+        .count {
+          height: 34px;
+          width: 34px;
+          font-size: 18px;
+        }
+        .settings {
+          grid-template-columns: 1fr;
+        }
+        .footer .status {
+          margin-left: 0;
+        }
+      }
+      .outcomes {
+        position: absolute;
+        bottom: 4%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+        width: min(1000px, 94%);
+        z-index: 4;
+        pointer-events: none;
+      }
+      .outcomes[hidden] {
+        display: none;
+      }
+      .outcome {
+        background: #142238ed;
+        border: 2px solid #fb8c8c;
+        border-radius: 10px;
+        padding: 8px 5px;
+        text-align: center;
+        line-height: 1.15;
+        font-size: clamp(11px, 1.4vw, 19px);
+        font-weight: 750;
+      }
+      .outcome b {
+        display: block;
+        font-size: clamp(14px, 2vw, 25px);
+        margin-bottom: 3px;
+      }
+      .outcome.safe {
+        border-color: #6bffb0;
+        background: #104630ed;
+      }
+      .outcome:not(.safe) b {
+        color: #ffb2b2;
+      }
+      .outcome.safe b {
+        color: #9bffca;
+      }
+      #notices {
+        background: #442e12;
+        color: #fff1cf;
+        text-align: center;
+        padding: 5px 10px;
+        font-size: 14px;
+      }
+      .reading {
+        overflow: auto;
+        min-height: 0;
+        padding: 2px;
+      }
+      .reading:focus-visible,
+      .banner:focus-visible {
+        outline: 2px solid #67d9ff;
+      }
+      @media (max-width: 700px) {
+        .overlay {
+          padding: 50px 6px 12px;
+        }
+        .answers {
+          grid-template-columns: 1fr;
+          gap: 5px;
+        }
+        .option {
+          min-height: 0;
+          padding: 4px 8px;
+        }
+        .option .arrow {
+          font-size: 23px;
+        }
+        .option .label {
+          display: inline;
+          margin-right: 8px;
+        }
+        .option .answer {
+          display: inline;
+        }
+        .outcomes {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .banner {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell" id="shell">
+      <header class="toolbar">
+        <div class="brand">
+          KNOWLEDGE
+          <b>RUN</b>
+          <span style="font-size: 10px; color: #95adbf; letter-spacing: 0">V3.2</span>
+        </div>
+        <button id="startBtn" class="primary">Start</button>
+        <button id="pauseBtn" disabled>Pause</button>
+        <button id="skipBtn" disabled>Next phase</button>
+        <button id="replayBtn" disabled>Replay voice</button>
+        <button id="resetBtn">Restart</button>
+        <button id="settingsBtn">Questions &amp; settings</button>
+        <button id="fullBtn">Full screen</button>
+      </header>
+      <div id="notices" role="status" hidden></div>
+      <section class="stage" id="stage" aria-label="Knowledge Run game">
+        <canvas id="world" aria-hidden="true"></canvas>
+        <div class="hud">
+          <span class="hudlabel" id="progressLabel">SKY ISLANDS · 0/10</span>
+          <div
+            class="track"
+            role="progressbar"
+            aria-label="Course progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progressTrack"
+          >
+            <div class="fill" id="progressFill"></div>
+          </div>
+          <div class="distance" id="distance">0 m</div>
+        </div>
+        <div class="flash" id="flash" hidden></div>
+        <div class="overlay">
+          <div class="panel hero" id="intro">
+            <div class="kicker">Classroom movement challenge</div>
+            <h1>
+              KNOWLEDGE
+              <br />
+              <span>RUN</span>
+            </h1>
+            <p>
+              Run in place. Stop and think. When the countdown ends, commit to your movement. Watch the
+              trap course to see which choice survives!
+            </p>
+            <div class="movelegend">
+              <span class="chip">↑ JUMP</span>
+              <span class="chip">↓ DUCK</span>
+              <span class="chip">← LEAN LEFT</span>
+              <span class="chip">→ LEAN RIGHT</span>
+            </div>
+            <button id="heroStart" class="primary">Let's run!</button>
+            <p class="small" id="introBank" style="font-size: 13px; margin-bottom: 0">
+              10 science questions · Offline · No student devices
+            </p>
+          </div>
+          <div class="panel question" id="question" hidden>
+            <div class="qtop">
+              <span class="kicker" id="qnumber">CHECKPOINT 01</span>
+              <div class="timer">
+                <span id="timerLabel">THINK</span>
+                <span class="count" id="count">8</span>
+              </div>
+            </div>
+            <div class="reading" tabindex="0" id="reading">
+              <h2 id="qtext"></h2>
+              <div class="answers" id="answers"></div>
+            </div>
+            <p class="prompt" id="prompt">Stay still. Choose your answer.</p>
+          </div>
+          <div class="panel finish" id="finish" hidden>
+            <div class="kicker">Course complete</div>
+            <h2>Finish line!</h2>
+            <p id="finishText"></p>
+            <button id="againBtn" class="primary">Run again</button>
+            <button id="finishSettings">Load another quiz</button>
+          </div>
+        </div>
+        <div class="banner" tabindex="0" id="banner" hidden>
+          <strong id="revealTitle"></strong>
+          <span id="revealText"></span>
+        </div>
+        <div class="outcomes" id="outcomes" hidden></div>
+        <div class="bottomcue" id="bottomcue"></div>
+        <div class="pausebadge" id="pauseBadge" hidden>PAUSED</div>
+      </section>
+      <footer class="footer">
+        <span>Space: start / pause · N: next phase · R: restart · F: full screen</span>
+        <span class="status" id="status">Ready · local/offline</span>
+      </footer>
+      <div class="veil" id="settings" hidden>
+        <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+          <button
+            class="close"
+            id="closeSettings"
+            aria-label="Discard unsaved changes and close"
+            title="Discard unsaved changes"
+          >
+            ✕
+          </button>
+          <h2 id="settingsTitle">Teacher controls</h2>
+          <p>
+            Import your Baamboozle-style TSV or paste questions below. The correct answer is always the
+            first answer in each row; the game shuffles answer positions.
+          </p>
+          <div class="actions">
+            <button id="loadFileBtn">Open TSV file</button>
+            <input
+              type="file"
+              id="file"
+              accept=".tsv,.txt,text/plain,text/tab-separated-values"
+              hidden
+            />
+            <button id="sampleBtn">Restore sample</button>
+            <button id="downloadBtn">Export current TSV</button>
+            <button class="primary" id="applyTop">Apply changes</button>
+          </div>
+          <textarea
+            id="tsv"
+            aria-label="Question bank TSV"
+            spellcheck="false"
+            placeholder="Question [tab] Correct [tab] Wrong 1 [tab] Wrong 2 [tab] Wrong 3 [tab] Explanation (optional)"
+          ></textarea>
+          <p class="small">
+            5 required columns, optional sixth explanation column. One row per question, no numbering. An
+            optional header begins with Question and Correct, Correct Answer, Answer or Answer 1.
+          </p>
+          <div class="settings">
+            <label>
+              Running time (seconds)
+              <input id="runSec" type="number" min="3" max="25" value="4" />
+            </label>
+            <label>
+              Thinking time (seconds)
+              <input id="thinkSec" type="number" min="3" max="45" value="5" />
+            </label>
+            <label>
+              Movement time (seconds)
+              <input id="actSec" type="number" min="1" max="8" value="1" />
+            </label>
+            <label>
+              Answer review (seconds)
+              <input id="revealSec" type="number" min="3" max="15" value="3" />
+            </label>
+            <label>
+              Running speed
+              <select id="speed">
+                <option value="8">Gentle</option>
+                <option value="12">Normal</option>
+                <option value="17" selected>Fast</option>
+              </select>
+            </label>
+            <label>
+              Question order
+              <select id="order">
+                <option value="shuffle" selected>Shuffle</option>
+                <option value="original">Keep original order</option>
+              </select>
+            </label>
+            <label>
+              Correct movements
+              <select id="distribution">
+                <option value="weighted">Varied (occasional repeats)</option>
+                <option value="balanced">Balanced (each once per four)</option>
+              </select>
+            </label>
+            <label>
+              Confirm restarting
+              <select id="confirmReset">
+                <option value="off">Off</option>
+                <option value="on">During a course</option>
+              </select>
+            </label>
+            <label>
+              Reflex-only obstacles
+              <select id="reflex">
+                <option value="off" selected>Off (quiz actions only)</option>
+                <option value="on">On (between questions)</option>
+              </select>
+            </label>
+            <label>
+              Scenery
+              <select id="theme">
+                <option value="sky" selected>Sky islands</option>
+                <option value="lava">Lava temple</option>
+                <option value="space">Neon space</option>
+              </select>
+            </label>
+            <label>
+              Camera movement
+              <select id="cameraMode">
+                <option value="fixed" selected>Fixed / straight ahead (students move)</option>
+                <option value="auto">Automatic safe-path animation (V3)</option>
+              </select>
+            </label>
+            <label>
+              Obstacle approach (after question disappears)
+              <select id="approach">
+                <option value="0.75">Very short · 0.75 s</option>
+                <option value="1" selected>Short · 1.0 s</option>
+                <option value="1.25">Medium · 1.25 s</option>
+                <option value="1.65">Original · 1.65 s</option>
+                <option value="2">Long · 2.0 s</option>
+              </select>
+            </label>
+          </div>
+          <h3 style="margin: 18px 0 4px">Announcer</h3>
+          <div class="settings">
+            <label>
+              Read questions
+              <select id="speakQ">
+                <option value="off">Off</option>
+                <option value="question">Question only</option>
+                <option value="all">Question and four options</option>
+              </select>
+            </label>
+            <label>
+              Read answers
+              <select id="speakA">
+                <option value="off">Off</option>
+                <option value="answer">Correct answer and movement</option>
+                <option value="all">Answer, movement and explanation</option>
+              </select>
+            </label>
+            <label>
+              Answer review ends
+              <select id="review">
+                <option value="continuous">On timer (speech continues)</option>
+                <option value="complete">After timer and speech</option>
+                <option value="manual">On Next phase</option>
+              </select>
+            </label>
+            <label>
+              Voice availability
+              <select id="voiceScope">
+                <option value="local">Offline English voices</option>
+                <option value="all">All English voices (may need internet)</option>
+              </select>
+            </label>
+            <label>
+              Question voice
+              <select id="voice">
+                <option value="">Automatic English voice</option>
+              </select>
+            </label>
+            <label>
+              Answer voice
+              <select id="answerVoice">
+                <option value="">Same as question voice</option>
+              </select>
+            </label>
+            <label>
+              Delivery style
+              <select id="style">
+                <option value="energetic">Game-show host</option>
+                <option value="adventure">Adventure narrator</option>
+                <option value="calm">Clear teacher</option>
+                <option value="neutral">Neutral</option>
+              </select>
+            </label>
+            <label>
+              Speaking speed
+              <select id="rate">
+                <option value="0.7">Very slow</option>
+                <option value="0.8">Slow</option>
+                <option value="0.95" selected>Clear / normal</option>
+                <option value="1.05">Lively</option>
+                <option value="1.15">Fast</option>
+                <option value="1.3">Very fast</option>
+              </select>
+            </label>
+            <label>
+              Pitch adjustment
+              <select id="pitch">
+                <option value="0.75">Lower</option>
+                <option value="0.9">Slightly lower</option>
+                <option value="1" selected>Default</option>
+                <option value="1.15">Brighter</option>
+                <option value="1.3">Higher</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions">
+            <button id="voiceTest">Preview question voice</button>
+            <button id="answerVoiceTest">Preview answer voice</button>
+            <span class="small" id="voiceInfo" role="status"></span>
+          </div>
+          <p class="small">
+            Thinking time begins after question narration. The obstacle plays before the answer is
+            revealed. Fixed camera mode does not track students or animate the correct movement; the view
+            travels straight ahead through the course. The approach setting is time to the centre of the
+            obstacle. By default, answer speech continues during the next run until a new question
+            interrupts it. The course keeps moving during longer reviews. Order and movement distribution
+            apply to the next course. Online voices may need internet. No additional voice service is
+            bundled. Click Apply changes to save; settings and the question bank are remembered in this
+            browser when local storage is available.
+          </p>
+          <div class="feedback" id="feedback" role="status"></div>
+          <div class="actions">
+            <button class="primary" id="applyBtn">Apply changes</button>
+            <button id="cancelBtn">Cancel</button>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        canvas = $('world'),
+        ctx = canvas.getContext('2d');
+      const SAMPLE = `Which of these animals can fly?\tEagle\tDog\tElephant\tCat\tEagles use wings to fly.
 What is a push or a pull?\tA force\tA sound\tA colour\tA shadow\tA force is a push or a pull.
 Which part of a plant takes in water from the soil?\tRoots\tFlowers\tLeaves\tFruit\tRoots absorb water from the soil.
 Which object is usually attracted to a magnet?\tIron nail\tWooden spoon\tPlastic cup\tGlass bottle\tIron is a magnetic material.
@@ -25,75 +969,1617 @@ What is frozen water called?\tIce\tSteam\tRain\tSand\tIce is water in its solid 
 Which animal moves by swimming?\tFish\tChicken\tCamel\tAnt\tFish use their fins and bodies to swim.
 Which is a source of light?\tThe Sun\tA book\tA shoe\tA wooden table\tThe Sun gives us light.
 Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home planet.`;
-const MOVES=[{name:'JUMP',arrow:'↑',bg:'#17518b',accent:'#65c4ff'},{name:'DUCK',arrow:'↓',bg:'#8a3347',accent:'#ff9aae'},{name:'LEFT',arrow:'←',bg:'#20654e',accent:'#6cf0b8'},{name:'RIGHT',arrow:'→',bg:'#77501d',accent:'#ffca70'}];
-const PALETTES={sky:{sky1:'#1688e9',sky2:'#a6f6ff',fog:'#b1edff',top:'#58b3ed',edge:'#2868b5',line:'#a6e3ff',side:'#3166ab',land:'#73d5a8',rock:'#467cad',obs:'#ff7b52',obs2:'#c33e43',sun:'#fff9c8'},lava:{sky1:'#391b44',sky2:'#e68758',fog:'#f8ab79',top:'#b97864',edge:'#67384b',line:'#ffc882',side:'#513343',land:'#c95f46',rock:'#6e3b4b',obs:'#ffd466',obs2:'#c55432',sun:'#ffdf93'},space:{sky1:'#0b1241',sky2:'#482778',fog:'#8073cc',top:'#415499',edge:'#222858',line:'#66f7f9',side:'#262c67',land:'#706bb9',rock:'#38316e',obs:'#e759ff',obs2:'#8133c4',sun:'#bf8bff'}};
-function parseTSV(raw){const rows=[];let lineNo=0;for(const line of raw.replace(/^\uFEFF/,'').split(/\r?\n/)){lineNo++;if(!line.trim())continue;const c=line.split('\t').map(x=>x.trim());if(!rows.length&&/^question$/i.test(c[0])&&/correct|answer/i.test(c[1]||''))continue;if(c.length<5||c.length>6||c.slice(0,5).some(x=>!x))throw Error(`Line ${lineNo}: use a question and four nonempty answers (5 tabs-separated columns total, plus optional explanation).`);if(new Set(c.slice(1,5).map(x=>x.toLowerCase())).size!==4)throw Error(`Line ${lineNo}: the four answers must be different.`);rows.push({q:c[0],correct:c[1],wrong:c.slice(2,5),explain:c[5]||''});}if(!rows.length)throw Error('Please supply at least one question.');return rows;}
-function shuffled(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-const DEFAULTS={run:4,think:5,act:1,reveal:3,speed:17,order:'shuffle',theme:'sky',reflex:false,speakQ:'off',speakA:'off',voice:'',answerVoice:'',voiceScope:'local',style:'energetic',pitch:1,rate:.95,cameraMode:'fixed',approach:1};
-const STORAGE_KEY='knowledge-run-v3.1';
-let raw=SAMPLE, bank=parseTSV(raw), config={...DEFAULTS};
-try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem('knowledge-run-v3')||localStorage.getItem('knowledge-run-v2')||'null');if(saved){const candidate=parseTSV(saved.raw);const c={...DEFAULTS,...saved.config};if([['run',3,25],['think',3,45],['act',1,8],['reveal',3,15]].every(([k,min,max])=>Number.isInteger(c[k])&&c[k]>=min&&c[k]<=max)&&[8,12,17].includes(c.speed)&&['shuffle','original'].includes(c.order)&&Object.hasOwn(PALETTES,c.theme)&&['off','question','all'].includes(c.speakQ)&&['off','answer','all'].includes(c.speakA)&&[.7,.8,.95,1.05,1.15,1.3].includes(c.rate)&&['local','all'].includes(c.voiceScope)&&['energetic','adventure','calm','neutral'].includes(c.style)&&[.75,.9,1,1.15,1.3].includes(c.pitch)&&['fixed','auto'].includes(c.cameraMode)&&[.75,1,1.25,1.65,2].includes(c.approach)){raw=saved.raw;bank=candidate;config=c;}}}catch(e){}
-function savePreferences(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({raw,config}));return true;}catch(e){return false;}}
-const synth=window.speechSynthesis;let narration=null, speechToken=0, speechUtterance=null, previewing=false, voiceWarning='';
-function voices(scope=config.voiceScope){try{return synth?synth.getVoices().filter(v=>(scope==='all'||v.localService)&&/^en(?:[-_]|$)/i.test(v.lang)):[];}catch(e){return [];}}
-function chooseVoice(uri,scope){const vs=voices(scope);return vs.find(v=>v.voiceURI===uri)||vs.find(v=>/natural|neural|online/i.test(v.name))||vs.find(v=>v.default)||vs.find(v=>/^en[-_]US$/i.test(v.lang))||vs[0];}
-function updateVoices(scope=$('voiceScope').value,preferConfig=false){const vs=voices(scope);for(const [id,empty] of [['voice','Automatic English voice'],['answerVoice','Same as question voice']]){const sel=$(id),selected=preferConfig?config[id]:sel.value;sel.replaceChildren(new Option(empty,''));for(const v of vs)sel.add(new Option(`${v.name} (${v.lang})${v.localService?' · local':' · network'}`,v.voiceURI));if([...sel.options].some(o=>o.value===selected))sel.value=selected;}$('voiceInfo').textContent=vs.length?`${vs.length} English voice(s) available (${vs.filter(v=>v.localService).length} local).`:'No English voice found for this setting. Try all voices or install an English voice.';}
-function stopSpeech(){speechToken++;speechUtterance=null;previewing=false;if(synth){try{synth.cancel();}catch(e){}}}
-function clearNarration(){stopSpeech();narration=null;}
-const STYLES={energetic:{pitch:1.12,rate:1.04},adventure:{pitch:.86,rate:.97},calm:{pitch:1,rate:.92},neutral:{pitch:1,rate:1}};
-function speakText(text,uri,rate,onDone,settings=config){const voice=chooseVoice(uri,settings.voiceScope);if(!voice||!window.SpeechSynthesisUtterance){voiceWarning='Narration unavailable: no eligible English voice.';onDone(false);return;}const token=++speechToken;try{const u=new SpeechSynthesisUtterance(text),style=STYLES[settings.style]||STYLES.neutral;speechUtterance=u;u.voice=voice;u.lang=voice.lang;u.rate= Math.max(.5,Math.min(2,rate*style.rate));u.pitch=Math.max(.3,Math.min(2,settings.pitch*style.pitch));u.onend=()=>{if(token===speechToken){speechUtterance=null;onDone(true);}};u.onerror=()=>{if(token===speechToken){speechUtterance=null;voiceWarning='Narration could not play; continuing silently.';onDone(false);}};synth.speak(u);}catch(e){voiceWarning='Narration could not play; continuing silently.';onDone(false);}}
-function answerText(){const move=MOVES[correctMove].name;let t=config.style==='energetic'?`And the correct answer is... ${current.correct}! ${move}!`:config.style==='adventure'?`You made it! ${current.correct} is the answer. ${move}!`:`The correct answer is ${current.correct}. ${move}.`;if(config.speakA==='all'&&current.explain)t+=' '+current.explain;return t;}
-function beginNarration(){if(!narration||paused||narration.started)return;narration.started=true;narration.wait=0;const job=narration;speakText(job.text,job.kind==='answer'?(config.answerVoice||config.voice):config.voice,config.rate,ok=>{if(narration===job){narration=null;if(phase==='think')$('timerLabel').textContent='THINK';refreshButtons();}});}
-function setupNarration(){let text='',kind='question';if(phase==='think'&&config.speakQ!=='off'){text=(config.style==='energetic'?'Ready? ':'')+current.q;if(config.speakQ==='all')text+=' '+options.map((a,i)=>`${MOVES[i].name}. ${a}.`).join(' ');}else if(phase==='reveal'&&config.speakA!=='off'){kind='answer';text=answerText();}if(text){narration={kind,text,started:false,wait:0,limit:Math.max(18,Math.min(120,text.split(/\s+/).length*.95+8))};if(phase==='think')$('timerLabel').textContent='LISTEN';beginNarration();}}
-function pauseSpeech(){if(narration&&narration.started){stopSpeech();narration.started=false;}}
-function resumeSpeech(){if(previewing)stopSpeech();beginNarration();}
-function speechTick(dt){if(!narration)return;narration.wait+=dt;if(narration.wait>narration.limit){clearNarration();voiceWarning='Narration timed out; continuing silently.';if(phase==='think')$('timerLabel').textContent='THINK';refreshButtons();}}
-if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',()=>updateVoices());$('voiceScope').onchange=()=>updateVoices();$('voiceScope').value=config.voiceScope;updateVoices(config.voiceScope,true);
-function previewVoice(answer){stopSpeech();previewing=true;voiceWarning='';const settings={voiceScope:$('voiceScope').value,style:$('style').value,pitch:Number($('pitch').value)};const uri=answer?$('answerVoice').value||$('voice').value:$('voice').value;speakText(answer?'And the correct answer is... Earth! Earth is our home planet. Nice work!':'Ready to run? Which planet is our home? Jump, Earth. Duck, Mars. Left, Venus. Right, Jupiter.',uri,Number($('rate').value),ok=>{previewing=false;$('voiceInfo').textContent=ok?'Voice preview complete.':voiceWarning;},settings);}
-$('voiceTest').onclick=()=>previewVoice(false);$('answerVoiceTest').onclick=()=>previewVoice(true);
-let phase='intro', phaseTime=0, paused=false, settingsWasPaused=false, qIndex=0, queue=[], moveOrder=[], current=null, options=[], correctMove=0, distance=0, worldZ=0, obstacle=null, reflexMove=0, last=performance.now(), W=0,H=0, cx=0,cy=0, cameraX=0,cameraY=2.05, elapsed=0, finalMove=0;
-function hide(el,yes){$(el).hidden=yes;}function updateIntro(){ $('introBank').textContent=`${bank.length} question${bank.length===1?'':'s'} · Offline · No student devices`; $('progressLabel').textContent=`${themeName()} · 0/${bank.length}`; }function themeName(){return ({sky:'SKY ISLANDS',lava:'LAVA TEMPLE',space:'NEON SPACE'})[config.theme];}
-function refreshButtons(){const running=!['intro','finish'].includes(phase);$('startBtn').disabled=running;$('pauseBtn').disabled=!running;$('skipBtn').disabled=!running;$('pauseBtn').textContent=paused?'Resume':'Pause';hide('pauseBadge',!paused||!running);$('status').textContent=phase==='intro'?'Ready · local/offline':phase==='finish'?'Complete · no student tracking':paused?'Paused':`${phase==='think'?'Thinking':phase==='act'?'Choose a movement':phase==='challenge'?'Trap course':phase==='reveal'?'Answer review':'Running'} · question ${qIndex+1} of ${queue.length}`;if(voiceWarning)$('status').textContent+=' · '+voiceWarning;}
-function reset(){clearNarration();voiceWarning='';phase='intro';phaseTime=0;paused=false;qIndex=0;queue=[];current=null;distance=0;worldZ=0;obstacle=null;cameraX=0;cameraY=2.05;hide('intro',false);hide('question',true);hide('finish',true);hide('banner',true);hide('outcomes',true);hide('flash',true);$('bottomcue').textContent='';updateIntro();hud();refreshButtons();}
-function start(){if(!['intro','finish'].includes(phase))return;clearNarration();voiceWarning='';queue=config.order==='shuffle'?shuffled(bank):[...bank];moveOrder=[];while(moveOrder.length<queue.length){let block=shuffled([0,1,2,3]);if(moveOrder.length&&block[0]===moveOrder[moveOrder.length-1]) [block[0],block[1]]=[block[1],block[0]];moveOrder.push(...block);}qIndex=0;distance=0;worldZ=0;paused=false;hide('intro',true);hide('finish',true);prepareQuestion();setPhase('run');}
-function prepareQuestion(){current=queue[qIndex];correctMove=moveOrder[qIndex];options=shuffled(current.wrong);options.splice(correctMove,0,current.correct);$('qnumber').textContent=`CHECKPOINT ${String(qIndex+1).padStart(2,'0')} / ${queue.length}`;$('qtext').textContent=current.q;$('answers').replaceChildren();options.forEach((answer,i)=>{const m=MOVES[i], box=document.createElement('div');box.className='option';box.style.setProperty('--bg',m.bg);box.style.setProperty('--accent',m.accent);const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent=m.arrow;const words=document.createElement('div'),label=document.createElement('span'),text=document.createElement('span');label.className='label';label.textContent=m.name;text.className='answer';text.textContent=answer;words.append(label,text);box.append(arrow,words);$('answers').append(box);});}
-const CLEARANCE_TIME=.8;
-function crossTime(){return config.approach;}
-function challengeTime(){return crossTime()+CLEARANCE_TIME;}
-const OUTCOME_TEXT=[['Cleared the middle gap','Fell into gap','Side bar + trapdoor','Side bar + trapdoor'],['Hit limbo bar','Under the bar','Trapdoor','Trapdoor'],['Hit limbo bar','Fell into gap','Safe passage','Trapdoor'],['Hit limbo bar','Fell into gap','Trapdoor','Safe passage']];
-function showOutcomes(){const el=$('outcomes');el.replaceChildren();MOVES.forEach((m,i)=>{const card=document.createElement('div'),title=document.createElement('b');card.className='outcome'+(i===correctMove?' safe':'');title.textContent=`${m.arrow} ${m.name} ${i===correctMove?'✓':'×'}`;card.append(title,document.createTextNode(OUTCOME_TEXT[correctMove][i]));el.append(card);});hide('outcomes',false);}
-function setPhase(p){const keepAnswer=(p==='run'||p==='finish')&&narration?.kind==='answer';if(!keepAnswer)clearNarration();phase=p;phaseTime=0;obstacle=null;hide('question',!['think','act'].includes(p));hide('banner',p!=='reveal');hide('outcomes',p!=='reveal');hide('flash',true);$('question').classList.toggle('act',p==='act');$('bottomcue').textContent='';if(p==='run'){$('bottomcue').textContent='RUN IN PLACE';if(config.reflex){reflexMove=Math.floor(Math.random()*4);obstacle={move:reflexMove,z:worldZ+config.speed*config.run*.62,reflex:true};}}if(p==='think'){$('timerLabel').textContent='THINK';$('prompt').textContent='Stay still. Choose your answer.';}if(p==='act'){$('timerLabel').textContent='MOVE';$('prompt').textContent='MOVE NOW! Commit to your answer.';}if(p==='challenge'){obstacle={move:correctMove,z:worldZ+config.speed*crossTime(),reflex:false,trap:true};$('bottomcue').textContent='WATCH THE TRAPS!';}if(p==='reveal'){$('revealTitle').textContent=`${MOVES[correctMove].arrow} ${MOVES[correctMove].name} — ${current.correct}`;$('revealText').textContent=current.explain||'That is the correct answer!';showOutcomes();hide('flash',false);}if(p==='finish'){hide('finish',false);$('finishText').textContent=`${queue.length} checkpoints completed · ${Math.round(distance)} m travelled`;}$('count').textContent=Number.isFinite(duration())?Math.ceil(duration()):0;if(!keepAnswer)setupNarration();refreshButtons();hud();}
-function duration(){return phase==='challenge'?challengeTime():config[phase]||Infinity;}
-function advance(){switch(phase){case'run':setPhase('think');break;case'think':setPhase('act');break;case'act':setPhase('challenge');break;case'challenge':setPhase('reveal');break;case'reveal':qIndex++;if(qIndex>=queue.length)setPhase('finish');else{prepareQuestion();setPhase('run');}break;}}
-function togglePause(){if(['intro','finish'].includes(phase))return;paused=!paused;if(paused)pauseSpeech();else resumeSpeech();refreshButtons();}
-function hud(){const n=queue.length||bank.length;const fraction=phase==='finish'?1:phase==='intro'?0:(qIndex+({run:0,think:.2,act:.5,challenge:.6,reveal:.85}[phase]||0)+Math.min(phaseTime/duration(),1)*({run:.2,think:.3,act:.1,challenge:.25,reveal:.15}[phase]||0))/n;$('progressFill').style.width=`${Math.min(100,fraction*100)}%`;$('progressTrack').setAttribute('aria-valuenow',Math.round(Math.min(100,fraction*100)));$('progressLabel').textContent=`${themeName()} · ${phase==='finish'?n:phase==='intro'?0:qIndex+1}/${n}`;$('distance').textContent=`${Math.floor(distance)} m`;}
-function openSettings(){settingsWasPaused=paused;if(!['intro','finish'].includes(phase)){paused=true;pauseSpeech();}refreshButtons();$('tsv').value=raw;for(const [id,key] of [['runSec','run'],['thinkSec','think'],['actSec','act'],['revealSec','reveal'],['speed','speed'],['order','order'],['theme','theme'],['speakQ','speakQ'],['speakA','speakA'],['rate','rate'],['voiceScope','voiceScope'],['pitch','pitch'],['style','style'],['cameraMode','cameraMode'],['approach','approach']])$(id).value=config[key];$('reflex').value=config.reflex?'on':'off';updateVoices(config.voiceScope,true);feedback('');hide('settings',false);$('closeSettings').focus();$('settings').querySelector('.dialog').scrollTop=0;}
-function closeSettings(){if(previewing)stopSpeech();hide('settings',true);paused=settingsWasPaused;if(!paused)resumeSpeech();refreshButtons();}
-function feedback(s,error=false){$('feedback').textContent=s;$('feedback').classList.toggle('error',error);}
-function apply(){try{const nextRaw=$('tsv').value,b=parseTSV(nextRaw);const num=(id,min,max)=>{const v=Number($(id).value);if(!Number.isFinite(v)||v<min||v>max||!Number.isInteger(v))throw Error(`Timing must be a whole number from ${min} to ${max} seconds.`);return v;};const c={run:num('runSec',3,25),think:num('thinkSec',3,45),act:num('actSec',1,8),reveal:num('revealSec',3,15),speed:Number($('speed').value),order:$('order').value,theme:$('theme').value,reflex:$('reflex').value==='on',speakQ:$('speakQ').value,speakA:$('speakA').value,voice:$('voice').value,answerVoice:$('answerVoice').value,voiceScope:$('voiceScope').value,style:$('style').value,pitch:Number($('pitch').value),rate:Number($('rate').value),cameraMode:$('cameraMode').value,approach:Number($('approach').value)};const changedBank=nextRaw!==raw;const active=!['intro','finish'].includes(phase);const previous=config;raw=nextRaw;bank=b;config=c;const stored=savePreferences();if(previewing)stopSpeech();hide('settings',true);if(!active||changedBank){reset();}else{paused=settingsWasPaused;if(phase==='challenge'&&obstacle){if(previous.approach!==c.approach){phaseTime=phaseTime<previous.approach?phaseTime/previous.approach*c.approach:c.approach+(phaseTime-previous.approach);}phaseTime=Math.min(phaseTime,duration());obstacle.z=worldZ+c.speed*(crossTime()-phaseTime);}else phaseTime=Math.min(phaseTime,duration());if(c.cameraMode==='fixed'){cameraX=0;cameraY=2.05;}if(phase==='think'||phase==='act')$('count').textContent=Math.max(1,Math.ceil(duration()-phaseTime));if(previous.speakQ!==c.speakQ||previous.speakA!==c.speakA||previous.voice!==c.voice||previous.answerVoice!==c.answerVoice||previous.voiceScope!==c.voiceScope||previous.style!==c.style||previous.pitch!==c.pitch||previous.rate!==c.rate){clearNarration();if(phase==='think')$('timerLabel').textContent='THINK';setupNarration();}else if(!paused)resumeSpeech();refreshButtons();hud();}if(!stored)$('status').textContent+=' · Saved for this session only';}catch(e){feedback(e.message,true);$('feedback').scrollIntoView({block:'nearest'});}}
-$('file').addEventListener('change',async()=>{const f=$('file').files[0];if(!f)return;try{const text=await f.text(), b=parseTSV(text);$('tsv').value=text;feedback(`${b.length} questions loaded from ${f.name}. Click Apply to use them.`);}catch(e){feedback(e.message,true);}finally{$('file').value='';}});
-$('loadFileBtn').onclick=()=>$('file').click();$('sampleBtn').onclick=()=>{$('tsv').value=SAMPLE;feedback('Sample quiz restored in editor. Click Apply to use it.');};$('downloadBtn').onclick=()=>{try{parseTSV($('tsv').value);const u=URL.createObjectURL(new Blob([$ ('tsv').value],{type:'text/tab-separated-values;charset=utf-8'})), a=document.createElement('a');a.href=u;a.download='knowledge-run-questions.tsv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);feedback('Question bank exported.');}catch(e){feedback(e.message,true);}};
-for(const id of ['startBtn','heroStart','againBtn'])$(id).onclick=start;$('pauseBtn').onclick=togglePause;$('skipBtn').onclick=()=>{if(!['intro','finish'].includes(phase))advance();};$('resetBtn').onclick=reset;for(const id of ['settingsBtn','finishSettings'])$(id).onclick=openSettings;for(const id of ['closeSettings','cancelBtn'])$(id).onclick=closeSettings;$('applyBtn').onclick=apply;$('applyTop').onclick=apply;
-async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await $('shell').requestFullscreen();}catch(e){$('status').textContent='Full screen unavailable. Try F11.';}}$('fullBtn').onclick=full;document.addEventListener('fullscreenchange',()=>{$('fullBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize();});document.addEventListener('keydown',e=>{if(!$('settings').hidden){if(e.key==='Escape')closeSettings();return;}if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement.tagName)&&e.key===' ')return;if(e.code==='Space'){e.preventDefault();if(['intro','finish'].includes(phase))start();else togglePause();}else if(e.key.toLowerCase()==='n'&&!['intro','finish'].includes(phase))advance();else if(e.key.toLowerCase()==='r')reset();else if(e.key.toLowerCase()==='f')full();});
-// Perspective scene: no external libraries, downloaded media, or WebGL required.
-function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.7);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);cx=W/2;cy=H*.42;}
-new ResizeObserver(resize).observe(canvas);resize();
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453123;return x-Math.floor(x);}function proj(x,y,z){const d=Math.max(.35,z-worldZ),f=H*.9;return [cx+(x-cameraX)*f/d,cy+(cameraY-y)*f/d];}
-function poly(p,color,stroke){ctx.beginPath();for(let i=0;i<p.length;i++)i?ctx.lineTo(...p[i]):ctx.moveTo(...p[i]);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
-function face(vertices,color,stroke){const near=worldZ+.35, out=[];for(let i=0;i<vertices.length;i++){const a=vertices[i],b=vertices[(i+1)%vertices.length],aa=a[2]>=near,bb=b[2]>=near;if(aa)out.push(a);if(aa!==bb){const t=(near-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near]);}}if(out.length>=3)poly(out.map(v=>proj(...v)),color,stroke);}
-function box3(x,y,z,w,h,d,colors){if(z+d<worldZ+.35)return;const A=[x,y,z],B=[x+w,y,z],C=[x+w,y+h,z],D=[x,y+h,z],E=[x,y,z+d],F=[x+w,y,z+d],G=[x+w,y+h,z+d],I=[x,y+h,z+d];face([E,F,G,I],colors[1]);if(cameraX>x+w/2)face([B,F,G,C],colors[1]);else face([A,E,I,D],colors[1]);face([D,C,G,I],colors[0]);face([A,B,C,D],colors[2]||colors[1]);}
-function roadSegment(z0,z1,p,index){if(z1<=worldZ+.35)return;const x=4.25;face([[-x,-.55,z0],[-x,0,z0],[-x,0,z1],[-x,-.55,z1]],p.side);face([[x,-.55,z0],[x,0,z0],[x,0,z1],[x,-.55,z1]],p.side);face([[-x,-.55,z0],[x,-.55,z0],[x,0,z0],[-x,0,z0]],p.edge);face([[-x,0,z0],[x,0,z0],[x,0,z1],[-x,0,z1]],index%2?p.top:p.edge);face([[-4.25,.01,z0],[-3.92,.01,z0],[-3.92,.01,z1],[-4.25,.01,z1]],p.line);face([[3.92,.01,z0],[4.25,.01,z0],[4.25,.01,z1],[3.92,.01,z1]],p.line);if(index%2===0){for(let lane of [-1.42,1.42])face([[lane-.035,.025,z0],[lane+.035,.025,z0],[lane+.035,.025,z1],[lane-.035,.025,z1]],'#ffffff55');}if(index%2===1&&z0>worldZ+1&&z0<worldZ+32){for(let j=-3;j<=3;j++){let a=j*1.04;face([[a-.15,.03,z0+.7],[a+.15,.03,z0+.7],[a+.15,.03,Math.min(z0+1,z1)], [a-.15,.03,Math.min(z0+1,z1)]],'#ffffff30');}}}
-const LANES=[[-4.25,-1.42],[-1.42,1.42],[1.42,4.25]];
-function trapGap(o,lane){return lane===0?o.move!==2:lane===2?o.move!==3:o.move!==1;}
-function laneRoad(z0,z1,p,index,lane){if(z1<=worldZ+.35||z1<=z0)return;const [l,r]=LANES[lane];face([[l,-.55,z0],[r,-.55,z0],[r,0,z0],[l,0,z0]],p.edge);face([[l,0,z0],[r,0,z0],[r,0,z1],[l,0,z1]],index%2?p.top:p.edge);for(const x of [l,r-.045])face([[x,.02,z0],[x+.045,.02,z0],[x+.045,.02,z1],[x,.02,z1]],'#c9f1ff70');}
-function trapRoad(a,b,p,i,o){const ga=o.z-1.9,gb=o.z+2.0;for(let lane=0;lane<3;lane++){if(!trapGap(o,lane)||a>=gb||b<=ga){laneRoad(a,b,p,i,lane);continue;}if(a<ga)laneRoad(a,Math.min(b,ga),p,i,lane);if(b>gb)laneRoad(Math.max(a,gb),b,p,i,lane);const [l,r]=LANES[lane];const near=Math.max(a,ga),far=Math.min(b,gb);face([[l,-.45,near],[r,-.45,near],[r,-3.3,far],[l,-3.3,far]],'#071321');for(const x of [l,r-.13])face([[x,.025,near],[x+.13,.025,near],[x+.13,.025,far],[x,.025,far]],'#ffb44f');}}
-function drawTrap(o,p){const z=o.z,ga=z-1.9,gb=z+2.0;for(let lane=0;lane<3;lane++){if(!trapGap(o,lane))continue;const [l,r]=LANES[lane];for(const e of [ga-.16,gb])face([[l,.04,e],[r,.04,e],[r,.04,e+.16],[l,.04,e+.16]],'#ffd368');if(lane!==1){const t=clamp(1-(z-worldZ)/(config.speed*1.12),0,1),angle=.2+t*1.29;const endZ=ga+3.65*Math.cos(angle),endY=-3.65*Math.sin(angle);face([[l+.12,-.04,ga],[r-.12,-.04,ga],[r-.12,endY,endZ],[l+.12,endY,endZ]],'#9c4b38','#ffd368');for(let k=1;k<=4;k++){const f=k/5,zz=ga+(endZ-ga)*f,yy=endY*f;face([[l+.14,yy,zz],[r-.14,yy,zz],[r-.14,yy-.08,zz+.07],[l+.14,yy-.08,zz+.07]],'#f6a450');}}}if(o.move===0){drawLimbo(LANES[0][0],LANES[0][1],z,4.65);drawLimbo(LANES[2][0],LANES[2][1],z,4.65);}else{drawLimbo(LANES[1][0],LANES[1][1],z,3.12);}}
-function drawLimbo(l,r,z,top){const col=['#ff8257','#a83832','#ffac6a'];box3(l,0,z-.24,.16,top,.48,col);box3(r-.16,0,z-.24,.16,top,.48,col);box3(l,1.36,z-.35,r-l,top-1.36,.72,col);for(let x=l+.19;x<r-.35;x+=.55)box3(x,1.52,z-.43,.26,.22,.08,['#ffe6a4','#bd643a','#ffe6a4']);}
-function drawIsland(i,p){let z=i*13+8,d=z-worldZ;if(d<1||d>155)return;const side=i%2?1:-1,x=side*(8+rnd(i+14)*15), y=-2-rnd(i+9)*3,w=3+rnd(i+22)*6,dep=4+rnd(i+7)*7;box3(x-w/2,y-1.8,z,w,1.8,dep,[p.land,p.rock,p.rock]);if(i%3!==0){let tx=x-.2, tz=z+dep*.4;box3(tx-.25,y,tz,.5,2.6,.5,[p.rock,p.side,p.rock]);box3(tx-1.15,y+1.5,tz-.8,2.3,2.2,2.3,[p.land,p.edge,p.land]);}else{for(let k=0;k<3;k++)box3(x-w*.35+k*w*.25,y,z+1+k*.6,w*.22,1+k*.65,2,[p.line,p.rock,p.edge]);}}
-function drawObstacle(o,p){const z=o.z;if(z+5<worldZ+.35||z-worldZ>150)return;const col=[p.obs,p.obs2,p.obs];if(o.move===0){for(const e of [z-1.7,z+2.3])face([[-4.25,.045,e],[4.25,.045,e],[4.25,.045,e+.22],[-4.25,.045,e+.22]],p.obs);for(const x of [-4.25,3.95])box3(x,0,z-2.05,.3,.7,.3,col);}else if(o.move===1){box3(-4.15,0,z-.3,.35,3.3,.65,col);box3(3.8,0,z-.3,.35,3.3,.65,col);box3(-4.15,1.45,z-.35,8.3,1.75,.8,col);for(let x=-3.6;x<4;x+=1.4)box3(x,1.65,z-.41,.5,.23,.07,[p.line,p.obs2,p.line]);}else{const x=o.move===2?-.35:-4.05;box3(x,0,z-.65,4.4,2.6,1.3,col);for(let k=0;k<3;k++)box3(x+.3+k*1.3,2.6,z-.5,.75,.25,.9,[p.line,p.obs2,p.line]);}}
-function background(p){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,p.sky1);g.addColorStop(.7,p.sky2);g.addColorStop(1,p.fog);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);let sunX=W*.79,sunY=H*.18;ctx.fillStyle=p.sun;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(sunX,sunY,H*.067,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(config.theme==='space'){for(let i=0;i<85;i++){ctx.globalAlpha=.35+rnd(i+2)*.65;ctx.fillStyle='#fff';ctx.fillRect(rnd(i+1)*W,rnd(i+6)*H*.66,1+rnd(i)*2,1+rnd(i)*2);}ctx.globalAlpha=1;}else{for(let i=0;i<12;i++){const x=((rnd(i+44)*W+W-worldZ*(.3+rnd(i)*.25))%(W+240)+(W+240))%(W+240)-120,y=H*(.08+rnd(i+33)*.48),w=40+rnd(i+14)*110;ctx.fillStyle=config.theme==='lava'?'#ffd2a332':'#ffffff66';for(let j=0;j<4;j++){ctx.beginPath();ctx.ellipse(x+j*w*.27,y+Math.sin(j*2)*6,w*.33,w*.11,0,0,7);ctx.fill();}}} }
-function render(){if(!W||!H)return;const p=PALETTES[config.theme];background(p);const first=Math.floor(worldZ/13);for(let i=first+12;i>=first;i--)drawIsland(i,p);const start=Math.floor((worldZ+.35)/2),end=start+72;for(let i=end;i>=start;i--){const a=i*2,b=a+2;if(obstacle?.trap&&a<obstacle.z+2.1&&b>obstacle.z-2.1){trapRoad(a,b,p,i,obstacle);}else if(obstacle&&!obstacle.trap&&obstacle.move===0){const gapA=obstacle.z-1.65,gapB=obstacle.z+2.15;if(a<gapB&&b>gapA){if(b>gapB)roadSegment(Math.max(a,gapB),b,p,i);if(a<gapA)roadSegment(a,Math.min(b,gapA),p,i);}else roadSegment(a,b,p,i);}else roadSegment(a,b,p,i);if(i%7===0&&a>worldZ+2){for(let s of [-1,1]){box3(s*3.95-.11,0,a,.22,.7,.22,[p.line,p.side,p.line]);box3(s*3.95-.20,.7,a-.08,.40,.17,.38,[p.sun,p.side,p.sun]);}}if(obstacle&&((obstacle.z>=a&&obstacle.z<b)||(i===start&&obstacle.z<a&&obstacle.z+2.1>a))){if(obstacle.trap)drawTrap(obstacle,p);else drawObstacle(obstacle,p);}}
-// Horizon haze and gentle edge streaks convey speed without video assets.
-if((phase==='run'||phase==='challenge'||phase==='reveal')&&!paused){ctx.strokeStyle='#ffffff3d';ctx.lineWidth=2;for(let i=0;i<10;i++){let t=(elapsed*.7+rnd(i+91))%1,ang=rnd(i+21)*Math.PI*2;let x=Math.cos(ang),y=Math.sin(ang),r=.55+t*.7;ctx.beginPath();ctx.moveTo(cx+x*W*r,cy+y*H*r);ctx.lineTo(cx+x*W*(r+.10),cy+y*H*(r+.10));ctx.stroke();}}}
-function animate(now){const dt=Math.min(.075,Math.max(0,(now-last)/1000));last=now;if(phase==='finish'&&!paused&&narration)speechTick(dt);if(!paused&&!['intro','finish'].includes(phase)) {speechTick(dt);const phaseDt=phase==='think'&&narration?.kind==='question'?0:dt;phaseTime+=phaseDt;elapsed+=phaseDt;if(phase==='run'||phase==='challenge'||phase==='reveal'){worldZ+=config.speed*phaseDt;distance+=config.speed*phaseDt;}let targetX=0,targetY=2.05;if(phase==='run'||phase==='challenge'||phase==='reveal'){if(config.cameraMode==='auto')targetY+=Math.sin(elapsed*13)*.095;if(obstacle){const d=obstacle.z-worldZ,t=clamp(1-Math.abs(d)/(config.speed*.7),0,1),ease=Math.sin(t*Math.PI/2),hold=obstacle.trap?Math.min(1,Math.max(0,1-(Math.abs(d)-3.2)/(config.speed*.38))):ease;if(config.cameraMode==='auto'){if(obstacle.move===0)targetY+=ease*2.25;if(obstacle.move===1)targetY-=hold*1.22;if(obstacle.move===2)targetX-=hold*2.85;if(obstacle.move===3)targetX+=hold*2.85;}if(obstacle.reflex){$('bottomcue').textContent=d<config.speed*1.15&&d> -config.speed*.5?`${MOVES[obstacle.move].arrow} ${MOVES[obstacle.move].name}!`:'RUN IN PLACE';}}}if(config.cameraMode==='fixed'){cameraX=0;cameraY=2.05;}else{cameraX+=(targetX-cameraX)*Math.min(1,dt*12);cameraY+=(targetY-cameraY)*Math.min(1,dt*12);}if(phase==='think'||phase==='act')$('count').textContent=Math.max(1,Math.ceil(duration()-phaseTime));if(phase==='reveal'&&phaseTime>.25)hide('flash',true);if(phaseTime>=duration()&&!(phase==='think'&&narration?.kind==='question'))advance();hud();}render();requestAnimationFrame(animate);}reset();requestAnimationFrame(animate);
-</script></body></html>
+      // Movement order also defines the answer grid and outcome columns.
+      // Lanes run left to right. Jump has gaps in all three lanes.
+      const JUMP = 0,
+        DUCK = 1,
+        LEFT = 2;
+      const EYE_HEIGHT = 2.05;
+      const MOVES = [
+        {
+          name: 'JUMP',
+          solidLane: null,
+          cameraX: 0,
+          cameraY: 2.25,
+          outcomes: [
+            'Cleared the middle gap',
+            'Fell into gap',
+            'Side bar + trapdoor',
+            'Side bar + trapdoor',
+          ],
+          arrow: '↑',
+          bg: '#17518b',
+          accent: '#65c4ff',
+        },
+        {
+          name: 'DUCK',
+          solidLane: 1,
+          cameraX: 0,
+          cameraY: -1.22,
+          outcomes: ['Hit limbo bar', 'Under the bar', 'Trapdoor', 'Trapdoor'],
+          arrow: '↓',
+          bg: '#8a3347',
+          accent: '#ff9aae',
+        },
+        {
+          name: 'LEFT',
+          solidLane: 0,
+          cameraX: -2.85,
+          cameraY: 0,
+          outcomes: ['Hit limbo bar', 'Fell into gap', 'Safe passage', 'Trapdoor'],
+          arrow: '←',
+          bg: '#20654e',
+          accent: '#6cf0b8',
+        },
+        {
+          name: 'RIGHT',
+          solidLane: 2,
+          cameraX: 2.85,
+          cameraY: 0,
+          outcomes: ['Hit limbo bar', 'Fell into gap', 'Trapdoor', 'Safe passage'],
+          arrow: '→',
+          bg: '#77501d',
+          accent: '#ffca70',
+        },
+      ];
+      const PALETTES = {
+        sky: {
+          sky1: '#1688e9',
+          sky2: '#a6f6ff',
+          fog: '#b1edff',
+          top: '#58b3ed',
+          edge: '#2868b5',
+          line: '#a6e3ff',
+          side: '#3166ab',
+          land: '#73d5a8',
+          rock: '#467cad',
+          obs: '#ff7b52',
+          obs2: '#c33e43',
+          sun: '#fff9c8',
+        },
+        lava: {
+          sky1: '#391b44',
+          sky2: '#e68758',
+          fog: '#f8ab79',
+          top: '#b97864',
+          edge: '#67384b',
+          line: '#ffc882',
+          side: '#513343',
+          land: '#c95f46',
+          rock: '#6e3b4b',
+          obs: '#ffd466',
+          obs2: '#c55432',
+          sun: '#ffdf93',
+        },
+        space: {
+          sky1: '#0b1241',
+          sky2: '#482778',
+          fog: '#8073cc',
+          top: '#415499',
+          edge: '#222858',
+          line: '#66f7f9',
+          side: '#262c67',
+          land: '#706bb9',
+          rock: '#38316e',
+          obs: '#e759ff',
+          obs2: '#8133c4',
+          sun: '#bf8bff',
+        },
+      };
+      function parseTSV(raw) {
+        const rows = [];
+        let lineNo = 0;
+        for (const line of raw.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+          lineNo++;
+          if (!line.trim()) continue;
+          const c = line.split('\t').map((x) => x.trim());
+          if (
+            !rows.length &&
+            /^question$/i.test(c[0]) &&
+            /^(?:correct(?: answer)?|answer(?: 1)?)$/i.test(c[1] || '') &&
+            c.length >= 5 &&
+            c.length <= 6
+          )
+            continue;
+          if (c.length < 5 || c.length > 6 || c.slice(0, 5).some((x) => !x))
+            throw Error(
+              `Line ${lineNo}: use a question and four nonempty answers (5 tabs-separated columns total, plus optional explanation).`,
+            );
+          if (new Set(c.slice(1, 5).map((x) => x.toLowerCase())).size !== 4)
+            throw Error(`Line ${lineNo}: the four answers must be different.`);
+          rows.push({ q: c[0], correct: c[1], wrong: c.slice(2, 5), explain: c[5] || '' });
+        }
+        if (!rows.length) throw Error('Please supply at least one question.');
+        return rows;
+      }
+      function shuffled(a) {
+        a = [...a];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      const DEFAULTS = {
+        run: 4,
+        think: 5,
+        act: 1,
+        reveal: 3,
+        speed: 17,
+        order: 'shuffle',
+        theme: 'sky',
+        reflex: false,
+        speakQ: 'off',
+        speakA: 'off',
+        voice: '',
+        answerVoice: '',
+        voiceScope: 'local',
+        style: 'energetic',
+        pitch: 1,
+        rate: 0.95,
+        cameraMode: 'fixed',
+        approach: 1,
+        distribution: 'weighted',
+        confirmReset: 'off',
+        review: 'continuous',
+      };
+
+      // Preferences. The form defines the allowed ranges and choices for both
+      // stored settings and live edits. Voice lists may load asynchronously.
+      const STORAGE_KEY = 'knowledge-run-v3.2';
+      const timingIds = { run: 'runSec', think: 'thinkSec', act: 'actSec', reveal: 'revealSec' };
+      const control = (k) => $(timingIds[k] || k);
+      const keys = Object.keys(DEFAULTS);
+      let raw = SAMPLE,
+        bank = parseTSV(raw),
+        config = { ...DEFAULTS };
+      let storageWarning = '',
+        voiceWarning = '',
+        layoutWarning = '';
+      function notices() {
+        const message = [storageWarning, voiceWarning, layoutWarning].filter(Boolean).join(' · ');
+        $('notices').textContent = message;
+        $('notices').hidden = !message;
+      }
+      function validSetting(k, v) {
+        if (typeof v !== typeof DEFAULTS[k]) return false;
+        if (['voice', 'answerVoice', 'reflex'].includes(k)) return true;
+        const field = control(k);
+        if (k in timingIds) return Number.isInteger(v) && v >= +field.min && v <= +field.max;
+        return Array.from(field.options).some((o) => o.value === String(v));
+      }
+      function restorePreferences() {
+        let haveBank = false,
+          haveConfig = false;
+        for (const key of [STORAGE_KEY, 'knowledge-run-v3.1', 'knowledge-run-v3', 'knowledge-run-v2']) {
+          let data;
+          try {
+            data = localStorage.getItem(key);
+          } catch {
+            storageWarning = 'Storage unavailable. Export your TSV before closing.';
+            break;
+          }
+          if (!data) continue;
+          try {
+            const saved = JSON.parse(data);
+            if (
+              !haveConfig &&
+              saved?.config &&
+              typeof saved.config === 'object' &&
+              !Array.isArray(saved.config)
+            ) {
+              for (const k of keys) {
+                if (!(k in saved.config)) continue;
+                if (validSetting(k, saved.config[k])) config[k] = saved.config[k];
+                else
+                  storageWarning = 'Some invalid settings were reset. Check settings and apply to save.';
+              }
+              haveConfig = true;
+            }
+            if (!haveBank) {
+              const rows = parseTSV(saved.raw);
+              raw = saved.raw.replace(/\r\n/g, '\n');
+              bank = rows;
+              haveBank = true;
+            }
+            if (haveBank && haveConfig) break;
+          } catch {
+            storageWarning =
+              'Saved data was damaged. Check the loaded questions and settings before applying.';
+          }
+        }
+        notices();
+      }
+      function savePreferences() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ raw, config }));
+          storageWarning = '';
+        } catch {
+          storageWarning = 'Session only. Export your TSV before closing.';
+        }
+        notices();
+      }
+      restorePreferences();
+
+      const synth = window.speechSynthesis;
+      let narration = null,
+        speechToken = 0,
+        speechUtterance = null,
+        previewing = false;
+      function voices(scope = config.voiceScope) {
+        try {
+          return synth
+            ? synth
+                .getVoices()
+                .filter((v) => (scope === 'all' || v.localService) && /^en(?:[-_]|$)/i.test(v.lang))
+            : [];
+        } catch (e) {
+          return [];
+        }
+      }
+      function chooseVoice(uri, scope) {
+        const vs = voices(scope);
+        return (
+          vs.find((v) => v.voiceURI === uri) ||
+          vs.find((v) => /natural|neural|online/i.test(v.name)) ||
+          vs.find((v) => v.default) ||
+          vs.find((v) => /^en[-_]US$/i.test(v.lang)) ||
+          vs[0]
+        );
+      }
+      function updateVoices(scope = $('voiceScope').value, preferConfig = false) {
+        const vs = voices(scope);
+        for (const [id, empty] of [
+          ['voice', 'Automatic English voice'],
+          ['answerVoice', 'Same as question voice'],
+        ]) {
+          const sel = $(id),
+            selected = preferConfig ? config[id] : sel.value;
+          sel.replaceChildren(new Option(empty, ''));
+          for (const v of vs)
+            sel.add(
+              new Option(
+                `${v.name} (${v.lang})${v.localService ? ' · local' : ' · network'}`,
+                v.voiceURI,
+              ),
+            );
+          if (selected && ![...sel.options].some((o) => o.value === selected)) {
+            sel.add(new Option('Saved voice unavailable (automatic fallback)', selected));
+          }
+          sel.value = selected;
+        }
+        $('voiceInfo').textContent = vs.length
+          ? `${vs.length} English voice(s) available (${vs.filter((v) => v.localService).length} local).`
+          : 'No English voice found for this setting. Try all voices or install an English voice.';
+      }
+      let previewTimer;
+      function stopSpeech() {
+        clearTimeout(previewTimer);
+        speechToken++;
+        speechUtterance = null;
+        previewing = false;
+        if (synth) {
+          try {
+            synth.cancel();
+          } catch (e) {}
+        }
+      }
+      function clearNarration() {
+        stopSpeech();
+        narration = null;
+      }
+      const STYLES = {
+        energetic: { pitch: 1.12, rate: 1.04 },
+        adventure: { pitch: 0.86, rate: 0.97 },
+        calm: { pitch: 1, rate: 0.92 },
+        neutral: { pitch: 1, rate: 1 },
+      };
+      function speakText(text, uri, rate, onDone, settings = config) {
+        const voice = chooseVoice(uri, settings.voiceScope);
+        if (!voice || !window.SpeechSynthesisUtterance) {
+          voiceWarning = 'Narration unavailable: no eligible English voice.';
+          onDone(false);
+          return;
+        }
+        const token = ++speechToken;
+        try {
+          const u = new SpeechSynthesisUtterance(text),
+            style = STYLES[settings.style] || STYLES.neutral;
+          speechUtterance = u;
+          u.voice = voice;
+          u.lang = voice.lang;
+          u.rate = Math.max(0.5, Math.min(2, rate * style.rate));
+          u.pitch = Math.max(0.3, Math.min(2, settings.pitch * style.pitch));
+          u.onend = () => {
+            if (token === speechToken) {
+              speechUtterance = null;
+              onDone(true);
+            }
+          };
+          u.onerror = () => {
+            if (token === speechToken) {
+              speechUtterance = null;
+              voiceWarning = 'Narration could not play; continuing silently.';
+              onDone(false);
+            }
+          };
+          synth.speak(u);
+        } catch (e) {
+          voiceWarning = 'Narration could not play; continuing silently.';
+          onDone(false);
+        }
+      }
+      function answerText() {
+        const move = MOVES[correctMove].name;
+        let t =
+          config.style === 'energetic'
+            ? `And the correct answer is... ${current.correct}! ${move}!`
+            : config.style === 'adventure'
+              ? `You made it! ${current.correct} is the answer. ${move}!`
+              : `The correct answer is ${current.correct}. ${move}.`;
+        if (config.speakA === 'all' && current.explain) t += ' ' + current.explain;
+        return t;
+      }
+
+      // Speech runs independently of rendering. Only question speech holds the
+      // thinking clock. A pause repeats just the current sentence or option.
+      function questionParts(all) {
+        const parts = [(config.style === 'energetic' ? 'Ready? ' : '') + current.q];
+        if (all) parts.push(...options.map((a, i) => MOVES[i].name + '. ' + a));
+        return parts;
+      }
+      function beginNarration() {
+        const job = narration;
+        if (!job || paused || job.started || !$('settings').hidden) return;
+        job.started = true;
+        job.wait = 0;
+        const text = job.parts[job.index];
+        job.limit = Math.max(18, Math.min(120, text.split(/\s+/).length * 0.95 + 8));
+        const voice = job.kind === 'answer' ? config.answerVoice || config.voice : config.voice;
+        speakText(text, voice, config.rate, (ok) => {
+          if (narration !== job) return;
+          if (ok && ++job.index < job.parts.length) {
+            job.started = false;
+            beginNarration();
+            return;
+          }
+          if (phase === 'think') {
+            $('timerLabel').textContent = 'THINK';
+            // Do not charge the final speech frame to the thinking period.
+            last = performance.now();
+          }
+          narration = null;
+          refreshButtons();
+        });
+      }
+      function setupNarration(replay = false) {
+        let parts, kind;
+        if (phase === 'think' && (replay || config.speakQ !== 'off')) {
+          kind = 'question';
+          parts = questionParts(config.speakQ === 'all');
+          $('timerLabel').textContent = 'LISTEN';
+        } else if (phase === 'reveal' && (replay || config.speakA !== 'off')) {
+          kind = 'answer';
+          parts = [answerText()];
+        } else return;
+        if (typeof Intl.Segmenter === 'function') {
+          const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
+          parts = parts
+            .flatMap((s) => Array.from(segmenter.segment(s), (x) => x.segment.trim()))
+            .filter(Boolean);
+        }
+        narration = { kind, parts, index: 0, started: false, wait: 0 };
+        beginNarration();
+      }
+      function pauseSpeech() {
+        if (narration?.started) {
+          stopSpeech();
+          narration.started = false;
+        }
+      }
+      function resumeSpeech() {
+        if (previewing) stopSpeech();
+        beginNarration();
+      }
+      function speechTick(dt) {
+        if (!narration?.started) return;
+        narration.wait += dt;
+        if (narration.wait > narration.limit) {
+          clearNarration();
+          voiceWarning = 'Narration timed out. Continuing silently.';
+          if (phase === 'think') $('timerLabel').textContent = 'THINK';
+          refreshButtons();
+        }
+      }
+      function replayVoice() {
+        if (paused || !['think', 'reveal'].includes(phase)) return;
+        clearNarration();
+        voiceWarning = '';
+        phaseTime = 0;
+        setupNarration(true);
+        updateClock();
+        refreshButtons();
+      }
+
+      if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => updateVoices());
+      $('voiceScope').onchange = () => updateVoices();
+      $('voiceScope').value = config.voiceScope;
+      updateVoices(config.voiceScope, true);
+      function previewVoice(answer) {
+        stopSpeech();
+        previewing = true;
+        voiceWarning = '';
+        previewTimer = setTimeout(() => {
+          stopSpeech();
+          $('voiceInfo').textContent = 'Voice preview timed out.';
+        }, 30000);
+        const settings = {
+          voiceScope: $('voiceScope').value,
+          style: $('style').value,
+          pitch: Number($('pitch').value),
+        };
+        const uri = answer ? $('answerVoice').value || $('voice').value : $('voice').value;
+        speakText(
+          answer
+            ? 'And the correct answer is... Earth! Earth is our home planet. Nice work!'
+            : 'Ready to run? Which planet is our home? Jump, Earth. Duck, Mars. Left, Venus. Right, Jupiter.',
+          uri,
+          Number($('rate').value),
+          (ok) => {
+            clearTimeout(previewTimer);
+            previewing = false;
+            $('voiceInfo').textContent = ok ? 'Voice preview complete.' : voiceWarning;
+          },
+          settings,
+        );
+      }
+      $('voiceTest').onclick = () => previewVoice(false);
+      $('answerVoiceTest').onclick = () => previewVoice(true);
+      let phase = 'intro',
+        phaseTime = 0,
+        paused = false,
+        settingsWasPaused = false,
+        qIndex = 0,
+        queue = [],
+        moveOrder = [],
+        current = null,
+        options = [],
+        correctMove = 0,
+        worldZ = 0,
+        obstacle = null,
+        last = performance.now(),
+        W = 0,
+        H = 0,
+        cx = 0,
+        cy = 0,
+        cameraX = 0,
+        cameraY = EYE_HEIGHT,
+        elapsed = 0,
+        sceneDirty = true;
+      // Course order, progress weights and labels share one phase definition.
+      const phases = [
+        { id: 'run', label: 'Running', weight: 20, moving: true },
+        { id: 'think', label: 'Thinking', weight: 30 },
+        { id: 'act', label: 'Choose a movement', weight: 10 },
+        { id: 'challenge', label: 'Trap course', weight: 25, moving: true },
+        { id: 'reveal', label: 'Answer review', weight: 15, moving: true },
+      ];
+      const phaseInfo = Object.fromEntries(
+        phases.map((entry, i) => [
+          entry.id,
+          {
+            ...entry,
+            next: phases[i + 1]?.id,
+            offset: phases.slice(0, i).reduce((total, f) => total + f.weight, 0),
+          },
+        ]),
+      );
+      const active = () => !['intro', 'finish'].includes(phase);
+      const moving = () => phaseInfo[phase]?.moving;
+      const metres = () => Math.round(worldZ) + ' m';
+      function setText(id, value) {
+        const el = $(id);
+        if (el.textContent !== String(value)) el.textContent = value;
+      }
+      function updateClock() {
+        if (phase === 'think' || phase === 'act')
+          setText('count', Math.max(1, Math.ceil(duration() - phaseTime)));
+      }
+
+      function hide(el, yes) {
+        $(el).hidden = yes;
+      }
+      function updateIntro() {
+        // Estimate only on the intro. Actual text is measured at display time.
+        const longCards = bank.filter(
+          (row) =>
+            row.q.length > 150 ||
+            row.explain.length > 300 ||
+            [row.correct, ...row.wrong].some((answer) => answer.length > 100),
+        ).length;
+        layoutWarning = longCards
+          ? 'Long cards in this bank: ' + longCards + '. You may need to pause and scroll.'
+          : '';
+        $('introBank').textContent =
+          `${bank.length} question${bank.length === 1 ? '' : 's'} · Offline · No student devices`;
+        $('progressLabel').textContent = `${themeName()} · 0/${bank.length}`;
+      }
+      function themeName() {
+        return { sky: 'SKY ISLANDS', lava: 'LAVA TEMPLE', space: 'NEON SPACE' }[config.theme];
+      }
+      function refreshButtons() {
+        const running = active();
+        $('replayBtn').disabled = paused || !['think', 'reveal'].includes(phase);
+        $('replayBtn').textContent =
+          phase === 'think' ? 'Replay question' : phase === 'reveal' ? 'Replay answer' : 'Replay voice';
+        $('startBtn').disabled = running;
+        $('pauseBtn').disabled = !running;
+        $('skipBtn').disabled = !running;
+        $('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+        hide('pauseBadge', !paused || !running);
+        let status = phase === 'finish' ? 'Complete · no student tracking' : 'Ready · local/offline';
+        if (running) {
+          const label =
+            phase === 'reveal' && config.review === 'manual'
+              ? 'Review · press N to continue'
+              : phaseInfo[phase].label;
+          status = paused ? 'Paused' : label + ' · question ' + (qIndex + 1) + ' of ' + queue.length;
+        }
+        $('status').textContent = status;
+        notices();
+      }
+      function reset() {
+        clearNarration();
+        voiceWarning = '';
+        phase = 'intro';
+        phaseTime = 0;
+        paused = false;
+        qIndex = 0;
+        queue = [];
+        current = null;
+        worldZ = 0;
+        elapsed = 0;
+        last = performance.now();
+        sceneDirty = true;
+        layoutWarning = '';
+        obstacle = null;
+        cameraX = 0;
+        cameraY = EYE_HEIGHT;
+        hide('intro', false);
+        hide('question', true);
+        hide('finish', true);
+        hide('banner', true);
+        hide('outcomes', true);
+        hide('flash', true);
+        $('bottomcue').textContent = '';
+        updateIntro();
+        hud();
+        refreshButtons();
+      }
+
+      // Weight underused moves more heavily, with a smaller chance of repeating.
+      // Balanced mode keeps the original one-of-each exercise pattern.
+      function movementOrder(n, mode, random = Math.random) {
+        const order = [],
+          counts = [0, 0, 0, 0];
+        while (order.length < n) {
+          const prev = order.at(-1);
+          if (mode === 'balanced') {
+            const block = shuffled([0, 1, 2, 3]);
+            if (prev === block[0]) [block[0], block[1]] = [block[1], block[0]];
+            order.push(...block);
+          } else {
+            const min = Math.min(...counts);
+            const weights = counts.map((count, i) => (i === prev ? 0.35 : 1) / (1 + count - min));
+            let draw = random() * weights.reduce((sum, w) => sum + w, 0);
+            const move = weights.findIndex((w) => (draw -= w) < 0);
+            counts[move]++;
+            order.push(move);
+          }
+        }
+        return order.slice(0, n);
+      }
+      function start() {
+        if (!['intro', 'finish'].includes(phase)) return;
+        clearNarration();
+        voiceWarning = '';
+        queue = config.order === 'shuffle' ? shuffled(bank) : [...bank];
+        moveOrder = movementOrder(queue.length, config.distribution);
+        cameraX = 0;
+        cameraY = EYE_HEIGHT;
+        qIndex = 0;
+        worldZ = 0;
+        elapsed = 0;
+        last = performance.now();
+        sceneDirty = true;
+        layoutWarning = '';
+        paused = false;
+        hide('intro', true);
+        hide('finish', true);
+        prepareQuestion();
+        setPhase('run');
+      }
+      function prepareQuestion() {
+        current = queue[qIndex];
+        correctMove = moveOrder[qIndex];
+        options = shuffled(current.wrong);
+        options.splice(correctMove, 0, current.correct);
+        $('qnumber').textContent = `CHECKPOINT ${String(qIndex + 1).padStart(2, '0')} / ${queue.length}`;
+        $('qtext').textContent = current.q;
+        $('answers').replaceChildren();
+        options.forEach((answer, i) => {
+          const m = MOVES[i],
+            box = document.createElement('div');
+          box.className = 'option';
+          box.style.setProperty('--bg', m.bg);
+          box.style.setProperty('--accent', m.accent);
+          const arrow = document.createElement('span');
+          arrow.className = 'arrow';
+          arrow.textContent = m.arrow;
+          const words = document.createElement('div'),
+            label = document.createElement('span'),
+            text = document.createElement('span');
+          label.className = 'label';
+          label.textContent = m.name;
+          text.className = 'answer';
+          text.textContent = answer;
+          words.append(label, text);
+          box.append(arrow, words);
+          $('answers').append(box);
+        });
+      }
+
+      // Keep controls and movement prompts outside the scrollable content.
+      // Measure only on a new card or a resize, never in the animation loop.
+      function fitCard() {
+        const question = phase === 'think' || phase === 'act';
+        if (!question && phase !== 'reveal') return;
+        const box = question ? $('reading') : $('banner');
+        if (!question) {
+          const space = $('outcomes').getBoundingClientRect().top - box.getBoundingClientRect().top;
+          box.style.maxHeight = Math.max(60, space - 12) + 'px';
+        }
+        const applyScale = (scale) => {
+          const font = (min, max, factor) =>
+            Math.max(min, Math.round(Math.min(max, innerWidth * factor) * scale)) + 'px';
+          if (question) {
+            box.style.setProperty('--question-size', font(20, 50, 0.037));
+            box.style.setProperty('--answer-size', font(17, 46, 0.034));
+          } else {
+            box.style.setProperty('--title-size', font(20, 44, 0.034));
+            box.style.setProperty('--explanation-size', font(16, 28, 0.022));
+          }
+          return box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
+        };
+        let fits = applyScale(1);
+        if (!fits) {
+          let lo = 0,
+            hi = 1;
+          fits = applyScale(0);
+          if (fits) {
+            for (let i = 0; i < 6; i++) {
+              const mid = (lo + hi) / 2;
+              if (applyScale(mid)) lo = mid;
+              else hi = mid;
+            }
+            applyScale(lo);
+          }
+        }
+        // Keep an overflow warning until the next phase to avoid resize oscillation.
+        if (!fits && !layoutWarning) {
+          layoutWarning = 'Long card. Pause and scroll to read all the text.';
+          notices();
+          // A wrapped notice can change the space available above the outcomes.
+          fitCard();
+        }
+      }
+      const CUE_LEAD = 1.15,
+        CUE_TAIL = 0.5;
+      function scheduleReflex() {
+        if (!config.reflex) {
+          obstacle = null;
+          return;
+        }
+        const remaining = config.run - phaseTime;
+        const until = remaining * 0.62;
+        if (until <= 0 || remaining < CUE_LEAD + CUE_TAIL) {
+          obstacle = null;
+          return;
+        }
+        const reflexMove = Math.floor(Math.random() * 4);
+        obstacle = {
+          move: reflexMove,
+          z: worldZ + config.speed * Math.max(CUE_LEAD, Math.min(until, remaining - CUE_TAIL)),
+          reflex: true,
+        };
+      }
+      const CLEARANCE_TIME = 0.8;
+      function crossTime() {
+        return config.approach;
+      }
+      function challengeTime() {
+        return crossTime() + CLEARANCE_TIME;
+      }
+      function showOutcomes() {
+        const el = $('outcomes');
+        el.replaceChildren();
+        MOVES.forEach((m, i) => {
+          const card = document.createElement('div'),
+            title = document.createElement('b');
+          card.className = 'outcome' + (i === correctMove ? ' safe' : '');
+          title.textContent = `${m.arrow} ${m.name} ${i === correctMove ? '✓' : '×'}`;
+          card.append(title, document.createTextNode(MOVES[correctMove].outcomes[i]));
+          el.append(card);
+        });
+        hide('outcomes', false);
+      }
+      function setPhase(p) {
+        const keepAnswer = (p === 'run' || (p === 'finish' && !paused)) && narration?.kind === 'answer';
+        if (!keepAnswer) clearNarration();
+        phase = p;
+        sceneDirty = true;
+        layoutWarning = '';
+        if (p === 'finish') paused = false;
+        phaseTime = 0;
+        obstacle = null;
+        hide('question', !['think', 'act'].includes(p));
+        hide('banner', p !== 'reveal');
+        hide('outcomes', p !== 'reveal');
+        hide('flash', true);
+        $('question').classList.toggle('act', p === 'act');
+        $('bottomcue').textContent = '';
+        if (p === 'run') {
+          $('bottomcue').textContent = 'RUN IN PLACE';
+          scheduleReflex();
+        }
+        if (p === 'think') {
+          $('timerLabel').textContent = 'THINK';
+          $('prompt').textContent = 'Stay still. Choose your answer.';
+        }
+        if (p === 'act') {
+          $('timerLabel').textContent = 'MOVE';
+          $('prompt').textContent = 'MOVE NOW! Commit to your answer.';
+        }
+        if (p === 'challenge') {
+          obstacle = {
+            move: correctMove,
+            z: worldZ + config.speed * crossTime(),
+            reflex: false,
+            trap: true,
+          };
+          $('bottomcue').textContent = 'WATCH THE TRAPS!';
+        }
+        if (p === 'reveal') {
+          $('revealTitle').textContent =
+            `${MOVES[correctMove].arrow} ${MOVES[correctMove].name} — ${current.correct}`;
+          $('revealText').textContent = current.explain || 'That is the correct answer!';
+          showOutcomes();
+          hide('flash', false);
+        }
+        if (p === 'finish') {
+          hide('finish', false);
+          $('finishText').textContent = `${queue.length} checkpoints completed · ${metres()} travelled`;
+        }
+        $('count').textContent = Number.isFinite(duration()) ? Math.ceil(duration()) : 0;
+        if (!keepAnswer) setupNarration();
+        refreshButtons();
+        hud();
+        if (p === 'think' || p === 'reveal') $(p === 'think' ? 'reading' : 'banner').scrollTop = 0;
+        fitCard();
+      }
+      function duration() {
+        return phase === 'challenge' ? challengeTime() : config[phase] || Infinity;
+      }
+      function advance() {
+        if (!active()) return;
+        if (phaseInfo[phase].next) {
+          setPhase(phaseInfo[phase].next);
+        } else if (++qIndex >= queue.length) {
+          setPhase('finish');
+        } else {
+          prepareQuestion();
+          setPhase('run');
+        }
+      }
+      function togglePause() {
+        if (['intro', 'finish'].includes(phase)) return;
+        paused = !paused;
+        sceneDirty = true;
+        last = performance.now();
+        if (paused) pauseSpeech();
+        else resumeSpeech();
+        refreshButtons();
+      }
+      function hud() {
+        const n = queue.length || bank.length;
+        const info = phaseInfo[phase];
+        const progress = info
+          ? (100 * qIndex + info.offset + Math.min(phaseTime / duration(), 1) * info.weight) / n
+          : 0;
+        const percent = String(phase === 'finish' ? 100 : Math.min(99, Math.round(progress)));
+        if ($('progressTrack').getAttribute('aria-valuenow') !== percent) {
+          $('progressTrack').setAttribute('aria-valuenow', percent);
+          $('progressFill').style.width = percent + '%';
+        }
+        setText(
+          'progressLabel',
+          `${themeName()} · ${phase === 'finish' ? n : phase === 'intro' ? 0 : qIndex + 1}/${n}`,
+        );
+        setText('distance', metres());
+      }
+
+      // Teacher controls
+      let returnFocus;
+      function openSettings() {
+        returnFocus = document.activeElement;
+        settingsWasPaused = paused;
+        if (active()) paused = true;
+        pauseSpeech();
+        sceneDirty = true;
+        refreshButtons();
+        $('tsv').value = raw;
+        for (const k of keys)
+          control(k).value = k === 'reflex' ? (config.reflex ? 'on' : 'off') : config[k];
+        updateVoices(config.voiceScope, true);
+        feedback('');
+        hide('settings', false);
+        for (const el of $('shell').children) if (el !== $('settings')) el.inert = true;
+        $('closeSettings').focus();
+        $('settings').querySelector('.dialog').scrollTop = 0;
+      }
+      function dismissSettings() {
+        if (previewing) stopSpeech();
+        hide('settings', true);
+        for (const el of $('shell').children) el.inert = false;
+        returnFocus?.focus({ preventScroll: true });
+        paused = settingsWasPaused;
+        last = performance.now();
+        sceneDirty = true;
+      }
+      function closeSettings() {
+        dismissSettings();
+        if (!paused) resumeSpeech();
+        refreshButtons();
+      }
+
+      function feedback(s, error = false) {
+        $('feedback').textContent = s;
+        $('feedback').classList.toggle('error', error);
+      }
+
+      function readForm() {
+        const next = {};
+        for (const k of keys) {
+          const field = control(k);
+          const value =
+            k === 'reflex'
+              ? field.value === 'on'
+              : typeof DEFAULTS[k] === 'number'
+                ? Number(field.value)
+                : field.value;
+          if (!validSetting(k, value)) {
+            field.focus();
+            throw Error(
+              k in timingIds
+                ? 'Timing must be a whole number from ' + field.min + ' to ' + field.max + ' seconds.'
+                : 'Invalid setting: ' + k,
+            );
+          }
+          next[k] = value;
+        }
+        return next;
+      }
+      function syncObstacle(previous) {
+        if (phase === 'challenge' && obstacle) {
+          const before = previous.approach;
+          phaseTime =
+            phaseTime < before
+              ? (phaseTime / before) * config.approach
+              : config.approach + (phaseTime - before);
+          obstacle.z = worldZ + config.speed * (crossTime() - phaseTime);
+        }
+        if (phase === 'run') {
+          if (!config.reflex || !previous.reflex) scheduleReflex();
+          else if (obstacle && (previous.speed !== config.speed || previous.run !== config.run)) {
+            // Preserve the cue time even during a speed change. Never respawn a
+            // passed obstacle. Drop it if the shortened run cannot fit clearance.
+            const until = (obstacle.z - worldZ) / previous.speed;
+            const latest = config.run - phaseTime - CUE_TAIL;
+            if (until > latest && latest < CUE_LEAD) obstacle = null;
+            else obstacle.z = worldZ + config.speed * Math.min(until, latest);
+          }
+          updateCue();
+        }
+        if (phase !== 'reveal') phaseTime = Math.min(phaseTime, duration());
+      }
+      function apply() {
+        try {
+          const nextRaw = $('tsv').value,
+            rows = parseTSV(nextRaw),
+            next = readForm();
+          const changedBank = nextRaw !== raw;
+          const previous = config;
+          raw = nextRaw;
+          bank = rows;
+          config = next;
+          savePreferences();
+          dismissSettings();
+          if (!active() || changedBank) {
+            reset();
+            return;
+          }
+          syncObstacle(previous);
+          if (config.cameraMode === 'fixed') {
+            cameraX = 0;
+            cameraY = EYE_HEIGHT;
+          }
+          updateClock();
+          const speechKeys = [
+            'speakQ',
+            'speakA',
+            'voice',
+            'answerVoice',
+            'voiceScope',
+            'style',
+            'pitch',
+            'rate',
+          ];
+          if (speechKeys.some((k) => previous[k] !== config[k])) {
+            clearNarration();
+            voiceWarning = '';
+            if (phase === 'think') $('timerLabel').textContent = 'THINK';
+            setupNarration();
+          } else if (!paused) resumeSpeech();
+          refreshButtons();
+          hud();
+          fitCard();
+        } catch (e) {
+          feedback(e.message, true);
+          $('feedback').scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      $('file').addEventListener('change', async () => {
+        const f = $('file').files[0];
+        if (!f) return;
+        try {
+          const text = await f.text(),
+            b = parseTSV(text);
+          $('tsv').value = text;
+          feedback(`${b.length} questions loaded from ${f.name}. Click Apply to use them.`);
+        } catch (e) {
+          feedback(e.message, true);
+        } finally {
+          $('file').value = '';
+        }
+      });
+      $('loadFileBtn').onclick = () => $('file').click();
+      $('sampleBtn').onclick = () => {
+        $('tsv').value = SAMPLE;
+        feedback('Sample quiz restored in editor. Click Apply to use it.');
+      };
+      $('downloadBtn').onclick = () => {
+        try {
+          parseTSV($('tsv').value);
+          const u = URL.createObjectURL(
+              new Blob([$('tsv').value], { type: 'text/tab-separated-values;charset=utf-8' }),
+            ),
+            a = document.createElement('a');
+          a.href = u;
+          a.download = 'knowledge-run-questions.tsv';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(u), 1000);
+          feedback('Question bank exported.');
+        } catch (e) {
+          feedback(e.message, true);
+        }
+      };
+      for (const id of ['startBtn', 'heroStart', 'againBtn']) $(id).onclick = start;
+      $('pauseBtn').onclick = togglePause;
+      $('skipBtn').onclick = () => {
+        if (!['intro', 'finish'].includes(phase)) advance();
+      };
+      $('resetBtn').onclick = requestReset;
+      $('replayBtn').onclick = replayVoice;
+      for (const id of ['settingsBtn', 'finishSettings']) $(id).onclick = openSettings;
+      for (const id of ['closeSettings', 'cancelBtn']) $(id).onclick = closeSettings;
+      $('applyBtn').onclick = apply;
+      $('applyTop').onclick = apply;
+      async function full() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await $('shell').requestFullscreen();
+        } catch (e) {
+          $('status').textContent = 'Full screen unavailable. Try F11.';
+        }
+      }
+      $('fullBtn').onclick = full;
+      document.addEventListener('fullscreenchange', () => {
+        $('fullBtn').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+        resize();
+      });
+      function requestReset() {
+        if (config.confirmReset === 'on' && active()) {
+          const resume = !paused;
+          if (resume) togglePause();
+          if (!confirm('Restart this course from the beginning?')) {
+            if (resume) togglePause();
+            return;
+          }
+        }
+        reset();
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+        if (!$('settings').hidden) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeSettings();
+          }
+          if (e.key === 'Tab') {
+            const fields = $('settings').querySelectorAll('button,input:not([hidden]),select,textarea');
+            const first = fields[0],
+              end = fields[fields.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              end.focus();
+            } else if (!e.shiftKey && document.activeElement === end) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+        const key = e.key.toLowerCase();
+        if (![' ', 'n', 'r', 'f'].includes(key)) return;
+        // Space is always the game shortcut. Enter activates a focused button.
+        e.preventDefault();
+        if (e.repeat) return;
+        if (key === ' ') active() ? togglePause() : start();
+        if (key === 'n' && active()) advance();
+        if (key === 'r') requestReset();
+        if (key === 'f') full();
+      });
+      document.addEventListener('visibilitychange', () => {
+        last = performance.now();
+        if (!document.hidden) return;
+        if (!$('settings').hidden) {
+          if (active()) settingsWasPaused = true;
+          if (previewing) stopSpeech();
+        } else if (active() && !paused) togglePause();
+        else if (phase === 'finish') clearNarration();
+      });
+
+      // Perspective scene: no external libraries, downloaded media, or WebGL required.
+      function resize() {
+        const r = canvas.getBoundingClientRect(),
+          d = Math.min(devicePixelRatio || 1, 1.7);
+        W = r.width;
+        H = r.height;
+        canvas.width = Math.round(W * d);
+        canvas.height = Math.round(H * d);
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        cx = W / 2;
+        cy = H * 0.42;
+        sceneDirty = true;
+        fitCard();
+      }
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      function rnd(i) {
+        const x = Math.sin(i * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+      function proj(x, y, z) {
+        const d = Math.max(0.35, z - worldZ),
+          f = H * 0.9;
+        return [cx + ((x - cameraX) * f) / d, cy + ((cameraY - y) * f) / d];
+      }
+      function poly(p, color, stroke) {
+        ctx.beginPath();
+        for (let i = 0; i < p.length; i++) i ? ctx.lineTo(...p[i]) : ctx.moveTo(...p[i]);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+      function face(vertices, color, stroke) {
+        const near = worldZ + 0.35,
+          out = [];
+        for (let i = 0; i < vertices.length; i++) {
+          const a = vertices[i],
+            b = vertices[(i + 1) % vertices.length],
+            aa = a[2] >= near,
+            bb = b[2] >= near;
+          if (aa) out.push(a);
+          if (aa !== bb) {
+            const t = (near - a[2]) / (b[2] - a[2]);
+            out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, near]);
+          }
+        }
+        if (out.length >= 3)
+          poly(
+            out.map((v) => proj(...v)),
+            color,
+            stroke,
+          );
+      }
+      function box3(x, y, z, w, h, d, colors) {
+        if (z + d < worldZ + 0.35) return;
+        const A = [x, y, z],
+          B = [x + w, y, z],
+          C = [x + w, y + h, z],
+          D = [x, y + h, z],
+          E = [x, y, z + d],
+          F = [x + w, y, z + d],
+          G = [x + w, y + h, z + d],
+          I = [x, y + h, z + d];
+        face([E, F, G, I], colors[1]);
+        if (cameraX > x + w / 2) face([B, F, G, C], colors[1]);
+        else face([A, E, I, D], colors[1]);
+        face([D, C, G, I], colors[0]);
+        face([A, B, C, D], colors[2] || colors[1]);
+      }
+      function roadSegment(z0, z1, p, index) {
+        if (z1 <= worldZ + 0.35) return;
+        const x = 4.25;
+        face(
+          [
+            [-x, -0.55, z0],
+            [-x, 0, z0],
+            [-x, 0, z1],
+            [-x, -0.55, z1],
+          ],
+          p.side,
+        );
+        face(
+          [
+            [x, -0.55, z0],
+            [x, 0, z0],
+            [x, 0, z1],
+            [x, -0.55, z1],
+          ],
+          p.side,
+        );
+        face(
+          [
+            [-x, -0.55, z0],
+            [x, -0.55, z0],
+            [x, 0, z0],
+            [-x, 0, z0],
+          ],
+          p.edge,
+        );
+        face(
+          [
+            [-x, 0, z0],
+            [x, 0, z0],
+            [x, 0, z1],
+            [-x, 0, z1],
+          ],
+          index % 2 ? p.top : p.edge,
+        );
+        face(
+          [
+            [-4.25, 0.01, z0],
+            [-3.92, 0.01, z0],
+            [-3.92, 0.01, z1],
+            [-4.25, 0.01, z1],
+          ],
+          p.line,
+        );
+        face(
+          [
+            [3.92, 0.01, z0],
+            [4.25, 0.01, z0],
+            [4.25, 0.01, z1],
+            [3.92, 0.01, z1],
+          ],
+          p.line,
+        );
+        if (index % 2 === 0) {
+          for (let lane of [-1.42, 1.42])
+            face(
+              [
+                [lane - 0.035, 0.025, z0],
+                [lane + 0.035, 0.025, z0],
+                [lane + 0.035, 0.025, z1],
+                [lane - 0.035, 0.025, z1],
+              ],
+              '#ffffff55',
+            );
+        }
+        if (index % 2 === 1 && z0 > worldZ + 1 && z0 < worldZ + 32) {
+          for (let j = -3; j <= 3; j++) {
+            let a = j * 1.04;
+            face(
+              [
+                [a - 0.15, 0.03, z0 + 0.7],
+                [a + 0.15, 0.03, z0 + 0.7],
+                [a + 0.15, 0.03, Math.min(z0 + 1, z1)],
+                [a - 0.15, 0.03, Math.min(z0 + 1, z1)],
+              ],
+              '#ffffff30',
+            );
+          }
+        }
+      }
+      const LANES = [
+        [-4.25, -1.42],
+        [-1.42, 1.42],
+        [1.42, 4.25],
+      ];
+      const GAP_BEFORE = 1.9,
+        GAP_AFTER = 2;
+      function trapGap(o, lane) {
+        return MOVES[o.move].solidLane !== lane;
+      }
+      function laneRoad(z0, z1, p, index, lane) {
+        if (z1 <= worldZ + 0.35 || z1 <= z0) return;
+        const [l, r] = LANES[lane];
+        face(
+          [
+            [l, -0.55, z0],
+            [r, -0.55, z0],
+            [r, 0, z0],
+            [l, 0, z0],
+          ],
+          p.edge,
+        );
+        face(
+          [
+            [l, 0, z0],
+            [r, 0, z0],
+            [r, 0, z1],
+            [l, 0, z1],
+          ],
+          index % 2 ? p.top : p.edge,
+        );
+        for (const x of [l, r - 0.045])
+          face(
+            [
+              [x, 0.02, z0],
+              [x + 0.045, 0.02, z0],
+              [x + 0.045, 0.02, z1],
+              [x, 0.02, z1],
+            ],
+            '#c9f1ff70',
+          );
+      }
+      function trapRoad(a, b, p, i, o) {
+        const ga = o.z - GAP_BEFORE,
+          gb = o.z + GAP_AFTER;
+        for (let lane = 0; lane < 3; lane++) {
+          if (!trapGap(o, lane) || a >= gb || b <= ga) {
+            laneRoad(a, b, p, i, lane);
+            continue;
+          }
+          if (a < ga) laneRoad(a, Math.min(b, ga), p, i, lane);
+          if (b > gb) laneRoad(Math.max(a, gb), b, p, i, lane);
+          const [l, r] = LANES[lane];
+          const near = Math.max(a, ga),
+            far = Math.min(b, gb);
+          face(
+            [
+              [l, -0.45, near],
+              [r, -0.45, near],
+              [r, -3.3, far],
+              [l, -3.3, far],
+            ],
+            '#071321',
+          );
+          for (const x of [l, r - 0.13])
+            face(
+              [
+                [x, 0.025, near],
+                [x + 0.13, 0.025, near],
+                [x + 0.13, 0.025, far],
+                [x, 0.025, far],
+              ],
+              '#ffb44f',
+            );
+        }
+      }
+      function drawTrap(o, p) {
+        const z = o.z,
+          ga = z - GAP_BEFORE,
+          gb = z + GAP_AFTER;
+        for (let lane = 0; lane < 3; lane++) {
+          if (!trapGap(o, lane)) continue;
+          const [l, r] = LANES[lane];
+          for (const e of [ga - 0.16, gb])
+            face(
+              [
+                [l, 0.04, e],
+                [r, 0.04, e],
+                [r, 0.04, e + 0.16],
+                [l, 0.04, e + 0.16],
+              ],
+              '#ffd368',
+            );
+          if (lane !== 1) {
+            const t = clamp(1 - (z - worldZ) / (config.speed * 1.12), 0, 1),
+              angle = 0.2 + t * 1.29;
+            const endZ = ga + 3.65 * Math.cos(angle),
+              endY = -3.65 * Math.sin(angle);
+            face(
+              [
+                [l + 0.12, -0.04, ga],
+                [r - 0.12, -0.04, ga],
+                [r - 0.12, endY, endZ],
+                [l + 0.12, endY, endZ],
+              ],
+              '#9c4b38',
+              '#ffd368',
+            );
+            for (let k = 1; k <= 4; k++) {
+              const f = k / 5,
+                zz = ga + (endZ - ga) * f,
+                yy = endY * f;
+              face(
+                [
+                  [l + 0.14, yy, zz],
+                  [r - 0.14, yy, zz],
+                  [r - 0.14, yy - 0.08, zz + 0.07],
+                  [l + 0.14, yy - 0.08, zz + 0.07],
+                ],
+                '#f6a450',
+              );
+            }
+          }
+        }
+        if (o.move === JUMP) {
+          drawLimbo(LANES[0][0], LANES[0][1], z, 4.65);
+          drawLimbo(LANES[2][0], LANES[2][1], z, 4.65);
+        } else {
+          drawLimbo(LANES[1][0], LANES[1][1], z, 3.12);
+        }
+      }
+      function drawLimbo(l, r, z, top) {
+        const col = ['#ff8257', '#a83832', '#ffac6a'];
+        box3(l, 0, z - 0.24, 0.16, top, 0.48, col);
+        box3(r - 0.16, 0, z - 0.24, 0.16, top, 0.48, col);
+        box3(l, 1.36, z - 0.35, r - l, top - 1.36, 0.72, col);
+        for (let x = l + 0.19; x < r - 0.35; x += 0.55)
+          box3(x, 1.52, z - 0.43, 0.26, 0.22, 0.08, ['#ffe6a4', '#bd643a', '#ffe6a4']);
+      }
+      function drawIsland(i, p) {
+        let z = i * 13 + 8,
+          d = z - worldZ;
+        if (d < 1 || d > 155) return;
+        const side = i % 2 ? 1 : -1,
+          x = side * (8 + rnd(i + 14) * 15),
+          y = -2 - rnd(i + 9) * 3,
+          w = 3 + rnd(i + 22) * 6,
+          dep = 4 + rnd(i + 7) * 7;
+        box3(x - w / 2, y - 1.8, z, w, 1.8, dep, [p.land, p.rock, p.rock]);
+        if (i % 3 !== 0) {
+          let tx = x - 0.2,
+            tz = z + dep * 0.4;
+          box3(tx - 0.25, y, tz, 0.5, 2.6, 0.5, [p.rock, p.side, p.rock]);
+          box3(tx - 1.15, y + 1.5, tz - 0.8, 2.3, 2.2, 2.3, [p.land, p.edge, p.land]);
+        } else {
+          for (let k = 0; k < 3; k++)
+            box3(x - w * 0.35 + k * w * 0.25, y, z + 1 + k * 0.6, w * 0.22, 1 + k * 0.65, 2, [
+              p.line,
+              p.rock,
+              p.edge,
+            ]);
+        }
+      }
+      function drawObstacle(o, p) {
+        const z = o.z;
+        if (z + 5 < worldZ + 0.35 || z - worldZ > 150) return;
+        const col = [p.obs, p.obs2, p.obs];
+        if (o.move === JUMP) {
+          for (const e of [z - 1.7, z + 2.3])
+            face(
+              [
+                [-4.25, 0.045, e],
+                [4.25, 0.045, e],
+                [4.25, 0.045, e + 0.22],
+                [-4.25, 0.045, e + 0.22],
+              ],
+              p.obs,
+            );
+          for (const x of [-4.25, 3.95]) box3(x, 0, z - 2.05, 0.3, 0.7, 0.3, col);
+        } else if (o.move === DUCK) {
+          box3(-4.15, 0, z - 0.3, 0.35, 3.3, 0.65, col);
+          box3(3.8, 0, z - 0.3, 0.35, 3.3, 0.65, col);
+          box3(-4.15, 1.45, z - 0.35, 8.3, 1.75, 0.8, col);
+          for (let x = -3.6; x < 4; x += 1.4)
+            box3(x, 1.65, z - 0.41, 0.5, 0.23, 0.07, [p.line, p.obs2, p.line]);
+        } else {
+          const x = o.move === LEFT ? -0.35 : -4.05;
+          box3(x, 0, z - 0.65, 4.4, 2.6, 1.3, col);
+          for (let k = 0; k < 3; k++)
+            box3(x + 0.3 + k * 1.3, 2.6, z - 0.5, 0.75, 0.25, 0.9, [p.line, p.obs2, p.line]);
+        }
+      }
+      function background(p) {
+        let g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, p.sky1);
+        g.addColorStop(0.7, p.sky2);
+        g.addColorStop(1, p.fog);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        let sunX = W * 0.79,
+          sunY = H * 0.18;
+        ctx.fillStyle = p.sun;
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, H * 0.067, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (config.theme === 'space') {
+          for (let i = 0; i < 85; i++) {
+            ctx.globalAlpha = 0.35 + rnd(i + 2) * 0.65;
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(rnd(i + 1) * W, rnd(i + 6) * H * 0.66, 1 + rnd(i) * 2, 1 + rnd(i) * 2);
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          for (let i = 0; i < 12; i++) {
+            const x =
+                ((((rnd(i + 44) * W + W - worldZ * (0.3 + rnd(i) * 0.25)) % (W + 240)) + (W + 240)) %
+                  (W + 240)) -
+                120,
+              y = H * (0.08 + rnd(i + 33) * 0.48),
+              w = 40 + rnd(i + 14) * 110;
+            ctx.fillStyle = config.theme === 'lava' ? '#ffd2a332' : '#ffffff66';
+            for (let j = 0; j < 4; j++) {
+              ctx.beginPath();
+              ctx.ellipse(x + j * w * 0.27, y + Math.sin(j * 2) * 6, w * 0.33, w * 0.11, 0, 0, 7);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      function render() {
+        if (!W || !H) return;
+        const p = PALETTES[config.theme];
+        background(p);
+        const first = Math.floor(worldZ / 13);
+        for (let i = first + 12; i >= first; i--) drawIsland(i, p);
+        const start = Math.floor((worldZ + 0.35) / 2),
+          end = start + 72;
+        for (let i = end; i >= start; i--) {
+          const a = i * 2,
+            b = a + 2;
+          if (obstacle?.trap && a < obstacle.z + 2.1 && b > obstacle.z - 2.1) {
+            trapRoad(a, b, p, i, obstacle);
+          } else if (obstacle && !obstacle.trap && obstacle.move === JUMP) {
+            const gapA = obstacle.z - 1.65,
+              gapB = obstacle.z + 2.15;
+            if (a < gapB && b > gapA) {
+              if (b > gapB) roadSegment(Math.max(a, gapB), b, p, i);
+              if (a < gapA) roadSegment(a, Math.min(b, gapA), p, i);
+            } else roadSegment(a, b, p, i);
+          } else roadSegment(a, b, p, i);
+          if (i % 7 === 0 && a > worldZ + 2) {
+            for (let s of [-1, 1]) {
+              box3(s * 3.95 - 0.11, 0, a, 0.22, 0.7, 0.22, [p.line, p.side, p.line]);
+              box3(s * 3.95 - 0.2, 0.7, a - 0.08, 0.4, 0.17, 0.38, [p.sun, p.side, p.sun]);
+            }
+          }
+          if (
+            obstacle &&
+            ((obstacle.z >= a && obstacle.z < b) ||
+              (i === start && obstacle.z < a && obstacle.z + 2.1 > a))
+          ) {
+            if (obstacle.trap) drawTrap(obstacle, p);
+            else drawObstacle(obstacle, p);
+          }
+        }
+        // Horizon haze and gentle edge streaks convey speed without video assets.
+        if (moving() && !paused) {
+          ctx.strokeStyle = '#ffffff3d';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 10; i++) {
+            let t = (elapsed * 0.7 + rnd(i + 91)) % 1,
+              ang = rnd(i + 21) * Math.PI * 2;
+            let x = Math.cos(ang),
+              y = Math.sin(ang),
+              r = 0.55 + t * 0.7;
+            ctx.beginPath();
+            ctx.moveTo(cx + x * W * r, cy + y * H * r);
+            ctx.lineTo(cx + x * W * (r + 0.1), cy + y * H * (r + 0.1));
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Simulation and presentation use separate clocks. Integrate only to the
+      // next phase boundary and carry the remainder into the next moving phase.
+      function updateCue() {
+        const until = obstacle?.reflex ? (obstacle.z - worldZ) / config.speed : Infinity;
+        setText(
+          'bottomcue',
+          until <= CUE_LEAD && until > -CUE_TAIL
+            ? MOVES[obstacle.move].arrow + ' ' + MOVES[obstacle.move].name + '!'
+            : 'RUN IN PLACE',
+        );
+      }
+      function updateCamera(dt) {
+        if (config.cameraMode !== 'auto') return;
+        let x = 0,
+          y = EYE_HEIGHT;
+        if (moving()) {
+          y += Math.sin(elapsed * 13) * 0.095;
+          if (obstacle) {
+            const d = Math.abs(obstacle.z - worldZ);
+            const ease = Math.sin((clamp(1 - d / (config.speed * 0.7), 0, 1) * Math.PI) / 2);
+            const hold = obstacle.trap ? clamp(1 - (d - 3.2) / (config.speed * 0.38), 0, 1) : ease;
+            const move = MOVES[obstacle.move];
+            x += move.cameraX * hold;
+            y += move.cameraY * (obstacle.move === JUMP ? ease : hold);
+          }
+        }
+        if (Math.abs(x - cameraX) + Math.abs(y - cameraY) < 0.0001) return;
+        const blend = 1 - Math.exp(-dt * 13.4);
+        cameraX += (x - cameraX) * blend;
+        cameraY += (y - cameraY) * blend;
+        sceneDirty = true;
+      }
+      function holdReview() {
+        return (
+          phase === 'reveal' &&
+          (config.review === 'manual' || (config.review === 'complete' && narration))
+        );
+      }
+      function simulate(seconds) {
+        const epsilon = 1e-9;
+        while (seconds > epsilon && active() && !paused) {
+          if (phase === 'think' && narration) {
+            speechTick(seconds);
+            updateCamera(seconds);
+            break;
+          }
+          const remaining = Math.max(0, duration() - phaseTime);
+          const dt = Math.min(seconds, holdReview() ? Infinity : remaining);
+          phaseTime += dt;
+          elapsed += dt;
+          speechTick(dt);
+          if (moving()) {
+            // Subdivide camera motion on slow frames without losing lesson time.
+            const steps = Math.max(1, Math.ceil(dt * 60));
+            for (let i = 0; i < steps; i++) {
+              worldZ += (config.speed * dt) / steps;
+              updateCamera(dt / steps);
+            }
+            sceneDirty = true;
+            if (phase === 'run') updateCue();
+          } else updateCamera(dt);
+          seconds -= dt;
+          if (phase === 'reveal' && phaseTime > 0.25 && !$('flash').hidden) hide('flash', true);
+          if (phaseTime + epsilon >= duration() && !holdReview()) advance();
+        }
+        updateClock();
+        hud();
+      }
+      function animate(now) {
+        const dt = Math.max(0, (now - last) / 1000);
+        last = now;
+        if (!paused && $('settings').hidden && !document.hidden) {
+          if (active()) {
+            // A long suspension should not silently consume a lesson.
+            if (dt > 2) togglePause();
+            else simulate(dt);
+          } else if (phase === 'finish') speechTick(dt);
+        }
+        if (sceneDirty && W && H) {
+          render();
+          sceneDirty = false;
+        }
+        requestAnimationFrame(animate);
+      }
+      reset();
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>

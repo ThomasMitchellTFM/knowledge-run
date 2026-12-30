@@ -25,7 +25,8 @@ Knowledge Run combines a first-person obstacle course with customizable multiple
 3. Students run in place while the course advances.
 4. When a question appears, students stop and think about their answers.
 5. At **MOVE NOW**, students perform the movement associated with their chosen answer.
-6. The correct answer is revealed and the game animates the corresponding obstacle before continuing.
+6. The trap course shows which movement works. The answer and explanation appear after the obstacle.
+7. The course continues moving through review and into the next run. After the final review, the finish screen shows the checkpoint count and distance.
 
 | Movement | Student response |
 | --- | --- |
@@ -50,12 +51,14 @@ Which animal is a mammal?	Dolphin	Shark	Frog	Crocodile	Dolphins breathe air and 
 
 - Five columns are required; a sixth explanation column is optional.
 - Use one question per line and UTF-8 encoding.
-- An optional header beginning with `Question` and `Correct` is supported.
+- An optional five- or six-column header starts with `Question` followed by `Correct`, `Correct Answer`, `Answer`, or `Answer 1` (case insensitive).
 - Do not place extra tabs or line breaks inside a field.
 - Click **Apply changes** after importing or editing questions.
 - Use **Export current TSV** to save a question bank for future lessons.
 
 This format is compatible with Baamboozle-style multiple-choice question banks containing exactly four answer options, with the correct answer first.
+
+Short answers use larger type. Longer questions and reviews scale down to a minimum size. For very long cards, watch for the warning, pause and scroll inside the card. The movement prompt stays visible. Check your bank at the classroom display size before the lesson.
 
 ## Default settings
 
@@ -67,6 +70,11 @@ This format is compatible with Baamboozle-style multiple-choice question banks c
 | Answer reveal | 3 seconds |
 | Running speed | Fast |
 | Question order | Shuffle |
+| Correct movements | Varied |
+| Camera | Fixed |
+| Time to obstacle centre | 1 second |
+| Answer review ends | On timer |
+| Confirm restarting | Off |
 | Reflex-only obstacles | Off |
 | Scenery | Sky Islands |
 | Question narration | Off |
@@ -74,13 +82,22 @@ This format is compatible with Baamboozle-style multiple-choice question banks c
 
 Settings can be adjusted during a game. Changing the question bank resets the course. Closing the settings panel without applying changes discards unapplied edits.
 
+- **Varied** favours less-used movements and permits occasional repeats. **Balanced** uses each movement once per block of four. Movement distribution and question order apply on the next run through the bank.
+- **Fixed** travels straight ahead. **Automatic** demonstrates the safe movement. Each challenge adds 0.8 seconds of clearance after the obstacle centre.
+- Speed changes preserve the timing of a pending reflex cue. Disabling reflex obstacles removes the current one. A late change can skip an obstacle if there is too little time for warning and clearance.
+- Switching tabs or a frame interruption longer than two seconds pauses active play. Press Space or Resume when ready.
+
 ### Announcer
 
-The optional announcer uses the browser's Web Speech API and locally installed English voices. Question and answer narration can be enabled independently.
+The announcer uses the browser's Web Speech API. English voices installed locally are the default. **All English voices** can include network services that need internet access and may send the spoken text to the voice provider. Use the question and answer preview buttons to check the classroom computer. If speech is unavailable or times out, a notice appears and play continues silently.
 
-When question narration is enabled, the thinking countdown begins after the announcer finishes. Answer reveals remain visible for at least the configured duration and until narration ends. Use **Preview voice** to test available voices.
+Question and answer speech are independent. The thinking countdown waits for the question and any spoken choices to finish. Use **Replay question** during thinking or **Replay answer** during review to restart the corresponding timer and narration. Pausing resumes speech from the interrupted sentence where supported. To keep answers short, choose **Correct answer and movement**.
 
-Narration availability depends on the operating system and browser. If a supported local English voice is unavailable, the game continues silently.
+| Answer review ends | What happens while the course keeps moving |
+| --- | --- |
+| On timer | The answer disappears when the timer ends. Unfinished speech continues into the next run or finish screen. The next question interrupts it. |
+| After timer and speech | The answer stays visible until both have finished. |
+| On Next phase | The answer stays visible until the teacher presses N or clicks Next phase. |
 
 ### Keyboard shortcuts
 
@@ -91,6 +108,9 @@ Narration availability depends on the operating system and browser. If a support
 | R | Reset the course |
 | F | Toggle fullscreen |
 | Esc | Close the settings panel when open |
+| Enter | Activate a focused button |
+
+Outside settings, Space always controls play, even after clicking a toolbar button. Holding a shortcut does not repeat the action. Enable **Confirm restarting** to ask before resetting an active course.
 
 ## Running locally or from a USB drive
 
@@ -100,15 +120,17 @@ For an offline classroom setup, copy `index.html` and your TSV question banks on
 
 The game saves applied settings and question banks in browser local storage where available. These preferences are specific to the browser and website or local-file context; they do not automatically synchronize across computers. Export your TSV files to keep portable backups.
 
+V3.2 reads older V3.1, V3 and V2 saves when needed. It checks each setting separately and tries to recover valid questions even if preferences are damaged. If a storage warning appears, check the loaded content and export the TSV before closing the page.
+
 ### Optional local server
 
-If the distribution includes `server.cjs` and Node.js is installed, run the following in the project folder:
+With Python 3 installed, run this command in the project folder.
 
 ```bash
-node server.cjs
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:8080> in your browser. Press Ctrl+C in the terminal to stop the server. No npm packages are required.
+Open <http://127.0.0.1:8000> in your browser. Press Ctrl+C in the terminal to stop the server. No npm packages are required.
 
 ## Hosting on GitHub Pages
 
@@ -139,7 +161,26 @@ Background music can be played separately at a low volume so that it does not in
 
 ## Technology
 
-HTML5, CSS, vanilla JavaScript, Canvas 2D, Web Speech API, and browser local storage. Node.js is optional for local HTTP serving.
+HTML5, CSS, vanilla JavaScript, Canvas 2D, Web Speech API, and browser local storage. The game has no build step or runtime dependencies.
+
+## Developer checks
+
+The [roadmap](ROADMAP.md) records the current scope and ideas for later phases. Browser tests use Node.js 22+ and Playwright. Run from the repository root with Playwright available to Node.
+
+```bash
+node --test tests/game.test.cjs
+```
+
+To install the test tools separately on a Unix-like machine, run the following commands.
+
+```bash
+tools_dir=$(mktemp -d)
+npm install --prefix "$tools_dir" playwright
+"$tools_dir/node_modules/.bin/playwright" install chromium
+NODE_PATH="$tools_dir/node_modules" node --test tests/game.test.cjs
+```
+
+Set `CHROMIUM_PATH` to use an existing Chromium executable. The tests serve the page at a temporary project subpath on loopback. They use simulated speech callbacks for timing checks. Check actual pronunciation and volume with the teacher's chosen voices before class.
 
 ## Author
 
