@@ -477,6 +477,12 @@
       .pack .feedback {
         overflow-wrap: anywhere;
       }
+      #accountVoice {
+        max-width: 100%;
+        padding: 8px;
+        background: #081b2b;
+        color: white;
+      }
       .pack summary {
         cursor: pointer;
         color: #9ce4ff;
@@ -892,7 +898,16 @@
           </div>
           <h3 style="margin: 18px 0 4px">Announcer</h3>
           <section class="pack" aria-labelledby="packTitle">
-            <strong id="packTitle">ElevenLabs · Offline voice pack</strong>
+            <strong id="packTitle">ElevenLabs narration</strong>
+            <div id="accountPanel" hidden>
+              <p>Choose what to read below, then select an account voice. New recordings use credits.</p>
+              <div class="actions">
+                <button id="listVoices">Load account voices</button>
+                <select id="accountVoice" aria-label="ElevenLabs voice" disabled></select>
+                <button id="generateVoice" disabled>Prepare narration</button>
+              </div>
+            </div>
+            <button id="saveVoice" hidden>Save offline copy</button>
             <p>Open a pack to load a lesson and its recordings. You can replay it offline.</p>
             <details class="small">
               <summary>How to make a pack</summary>
@@ -1425,7 +1440,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         return { name, tsv, settings: script.settings, recordings };
       }
       function packStatus(message, error = false) {
-        $('clearPackBtn').hidden = !draftPack;
+        $('saveVoice').hidden = $('clearPackBtn').hidden = !draftPack;
         for (const id of ['voiceScope', 'voice', 'answerVoice', 'style', 'pitch'])
           $(id).disabled = !!draftPack;
         updateVoices();
@@ -1445,6 +1460,94 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         } catch (e) {
           packStatus(e.message, true);
         }
+      };
+      // Only the loopback server enables this panel. No secret enters the page.
+      async function accountRequest(path, body) {
+        const response = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) {
+          const detail = await response.json().catch(() => ({}));
+          throw Error(detail.error || 'ElevenLabs request failed. Check the local server.');
+        }
+        return response;
+      }
+      $('listVoices').onclick = async () => {
+        const select = $('accountVoice');
+        $('listVoices').disabled = true;
+        select.disabled = $('generateVoice').disabled = true;
+        try {
+          const voices = await (await accountRequest('/voices', {})).json();
+          select.replaceChildren(...voices.map((v) => new Option(v.name, v.id)));
+          select.disabled = $('generateVoice').disabled = !voices.length;
+          packStatus(voices.length + ' account voices available.');
+        } catch (e) {
+          packStatus(e.message, true);
+        } finally {
+          $('listVoices').disabled = false;
+        }
+      };
+      $('generateVoice').onclick = async () => {
+        const voice = $('accountVoice').value;
+        const name = $('accountVoice').selectedOptions[0].text;
+        const id = ++packLoadId;
+        try {
+          const script = voiceScript($('tsv').value, readForm());
+          const count = script.lines.length;
+          const chars = script.lines.join('').length;
+          if (
+            !confirm(
+              'Prepare ' +
+                count +
+                ' lines (' +
+                chars +
+                ' characters) with ' +
+                name +
+                '? Uncached text goes to ElevenLabs and uses credits.',
+            )
+          )
+            return;
+          $('generateVoice').disabled = $('listVoices').disabled = $('accountVoice').disabled = true;
+          const recordings = new Map();
+          let total = 0;
+          for (const line of script.lines) {
+            if (id !== packLoadId) return;
+            packStatus(
+              'Preparing ' + (recordings.size + 1) + ' of ' + count + '. Close settings to cancel.',
+            );
+            const response = await accountRequest('/clip', { voice, line });
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            total += bytes.length;
+            if (total > 74 * 1024 * 1024) throw Error('Use a smaller bank for this voice.');
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 8192)
+              binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+            recordings.set(line, btoa(binary));
+          }
+          if (id !== packLoadId) return;
+          draftPack = { name, tsv: script.tsv, settings: script.settings, recordings };
+          for (const [k, v] of Object.entries(script.settings)) control(k).value = v;
+          packStatus(name + ' is ready. Preview the voice and click Apply changes.');
+        } catch (e) {
+          if (id === packLoadId) packStatus(e.message, true);
+        } finally {
+          $('generateVoice').disabled = $('listVoices').disabled = $('accountVoice').disabled = false;
+        }
+      };
+      $('saveVoice').onclick = () => {
+        const { tsv, settings, recordings } = draftPack;
+        download(
+          'lesson.kr-voice.json',
+          JSON.stringify({
+            format: 'kr-voice-v1',
+            tsv,
+            settings,
+            clips: Object.fromEntries(recordings),
+          }),
+          'application/json',
+        );
       };
       $('packBtn').onclick = () => $('packFile').click();
       $('packFile').onchange = async () => {

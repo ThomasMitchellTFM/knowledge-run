@@ -24,6 +24,7 @@ class PackTests(unittest.TestCase):
             "lines": ["Colour?", "The correct answer is Pink.", "Colour?"],
         }
         self.path.write_text(json.dumps(self.script), encoding="utf8")
+        self.enter_mock(patch.object(builder, "getproxies", return_value={}))
         self.conn = self.enter_mock(patch("http.client.HTTPSConnection"))
         response = self.conn.return_value.getresponse.return_value
         response.status = 200
@@ -75,3 +76,16 @@ class PackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "voice ID"):
             builder.make_pack(self.path, "example.com/path")
         self.assertEqual(self.conn.call_count, 1)
+
+    def test_voice_pages_through_proxy(self):
+        response = self.conn.return_value.getresponse.return_value
+        response.read.side_effect = [
+            b'{"voices":[{"name":"A","voice_id":"a"}],"has_more":true,"next_page_token":"next"}',
+            b'{"voices":[{"name":"B","voice_id":"b"}],"has_more":false}',
+        ]
+        with patch.object(builder, "getproxies", return_value={"https": "http://proxy:1234"}), \
+                patch.object(builder, "proxy_bypass", return_value=False):
+            voices = builder.account_voices("test")
+        self.assertEqual([v["name"] for v in voices], ["A", "B"])
+        self.conn.return_value.set_tunnel.assert_called_with("api.elevenlabs.io", 443)
+        self.assertIn("next_page_token=next", self.conn.return_value.request.call_args.args[1])
