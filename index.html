@@ -690,10 +690,7 @@
               <br />
               <span>RUN</span>
             </h1>
-            <p>
-              Run in place. Stop and think. When the countdown ends, commit to your movement. Watch the
-              trap course to see which choice survives!
-            </p>
+            <p id="instructions"></p>
             <div class="movelegend">
               <span class="chip">↑ JUMP</span>
               <span class="chip">↓ DUCK</span>
@@ -802,6 +799,22 @@
               </select>
             </label>
             <label>
+              During questions
+              <select id="pace">
+                <option value="stop">Stop and think</option>
+                <option value="continuous">Keep running</option>
+              </select>
+            </label>
+            <label>
+              Background music
+              <select id="music">
+                <option value="off">Off</option>
+                <option value="quiet">Quiet</option>
+                <option value="medium">Medium</option>
+                <option value="loud">Loud</option>
+              </select>
+            </label>
+            <label>
               Question order
               <select id="order">
                 <option value="shuffle" selected>Shuffle</option>
@@ -869,8 +882,8 @@
               Read answers
               <select id="speakA">
                 <option value="off">Off</option>
-                <option value="answer">Correct answer and movement</option>
-                <option value="all">Answer, movement and explanation</option>
+                <option value="answer">Correct answer only</option>
+                <option value="all">Answer and explanation</option>
               </select>
             </label>
             <label>
@@ -1106,6 +1119,8 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         act: 1,
         reveal: 3,
         speed: 17,
+        pace: 'stop',
+        music: 'off',
         order: 'shuffle',
         theme: 'sky',
         reflex: false,
@@ -1134,10 +1149,13 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         bank = parseTSV(raw),
         config = { ...DEFAULTS };
       let storageWarning = '',
+        audioWarning = '',
         voiceWarning = '',
         layoutWarning = '';
       function notices() {
-        const message = [storageWarning, voiceWarning, layoutWarning].filter(Boolean).join(' · ');
+        const message = [storageWarning, audioWarning, voiceWarning, layoutWarning]
+          .filter(Boolean)
+          .join(' · ');
         $('notices').textContent = message;
         $('notices').hidden = !message;
       }
@@ -1200,6 +1218,117 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         notices();
       }
       restorePreferences();
+
+      // Web Audio is unlocked by a teacher gesture. A missing or blocked audio
+      // device must never prevent the game from starting.
+      let audioContext;
+      function audioUnavailable() {
+        audioWarning = 'Audio unavailable. Allow sound in this browser or use browser voices.';
+        notices();
+      }
+      function enableAudio() {
+        try {
+          audioContext ??= new AudioContext();
+          if (audioContext.state !== 'running') audioContext.resume().catch(audioUnavailable);
+          audioWarning = '';
+        } catch {
+          audioUnavailable();
+        }
+      }
+
+      // Original eight-bar loop at 120 BPM. Render once so the beat stays
+      // independent of canvas frame rate and needs no timers or network files.
+      function buildMusic(context) {
+        const rate = 24000,
+          beat = rate / 2,
+          tau = 2 * Math.PI;
+        const buffer = context.createBuffer(1, beat * 32, rate);
+        const samples = buffer.getChannelData(0);
+        function sound(at, length, sample) {
+          const start = at * beat;
+          for (let i = 0; i < length; i++) {
+            const edge = Math.min(1, i / 80, (length - i) / 120);
+            samples[(start + i) % samples.length] += edge * sample(i / rate);
+          }
+        }
+        function note(at, pitch, bass) {
+          const omega = tau * 440 * 2 ** ((pitch - 69) / 12);
+          sound(at, beat * 1.25, (t) => {
+            const tone = Math.sin(omega * t) + 0.26 * Math.sin(2 * omega * t);
+            return bass ? 0.24 * tone * Math.exp(-5 * t) : 0.12 * tone * Math.exp(-8 * t);
+          });
+        }
+        const bars = [
+          [38, 66, 69, 73],
+          [45, 64, 69, 71],
+          [47, 62, 66, 69],
+          [43, 62, 67, 71],
+          [38, 64, 66, 69],
+          [42, 61, 66, 69],
+          [43, 62, 66, 71],
+          [45, 64, 67, 73],
+        ];
+        bars.forEach(([root, low, mid, high], bar) => {
+          const at = bar * 4;
+          for (let i = 0; i < 4; i++) {
+            // A falling sine kick, soft backbeat and offbeat shaker.
+            sound(
+              at + i,
+              5800,
+              (t) => 0.33 * Math.exp(-16 * t) * Math.sin(tau * (54 * t + 1.7 * (1 - Math.exp(-46 * t)))),
+            );
+            if (i % 2) sound(at + i, 3100, (t) => 0.16 * Math.exp(-25 * t) * (2 * Math.random() - 1));
+            sound(at + i + 0.5, 1550, (t) => 0.075 * Math.exp(-55 * t) * (2 * Math.random() - 1));
+          }
+          note(at, root, true);
+          note(at + 1.5, root + 7, true);
+          note(at + 2.5, root, true);
+          note(at + 0.5, mid);
+          note(at + 1.25, bar % 2 ? low : high);
+          note(at + 2, low);
+          note(at + 3.5, bar % 2 ? mid : high);
+        });
+        return buffer;
+      }
+      const musicLevels = { off: 0, quiet: 0.16, medium: 0.32, loud: 0.56 };
+      let backingTrack,
+        musicGain,
+        musicSource,
+        musicStart,
+        musicOffset = 0;
+      function syncMusic() {
+        const level = musicLevels[config.music];
+        if (!level || !active() || paused || document.hidden || !$('settings').hidden) {
+          if (musicSource) {
+            musicOffset = (audioContext.currentTime - musicStart) % backingTrack.duration;
+            musicSource.stop();
+            musicSource.disconnect();
+            musicSource = null;
+          }
+          if (!active() || !level) musicOffset = 0;
+          return;
+        }
+        if (!audioContext) return;
+        try {
+          if (!musicSource) {
+            backingTrack ??= buildMusic(audioContext);
+            if (!musicGain) {
+              musicGain = audioContext.createGain();
+              musicGain.connect(audioContext.destination);
+            }
+            musicGain.gain.value = 0;
+            musicSource = audioContext.createBufferSource();
+            musicSource.buffer = backingTrack;
+            musicSource.loop = true;
+            musicSource.connect(musicGain);
+            musicStart = audioContext.currentTime - musicOffset;
+            musicSource.start(0, musicOffset);
+          }
+          musicGain.gain.setTargetAtTime(level * (narration ? 0.22 : 1), audioContext.currentTime, 0.06);
+        } catch {
+          audioUnavailable();
+        }
+      }
 
       const synth = window.speechSynthesis;
       let narration = null,
@@ -1310,13 +1439,12 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         }
       }
       function answerText() {
-        const move = MOVES[correctMove].name;
         let t =
           config.style === 'energetic'
-            ? `And the correct answer is... ${current.correct}! ${move}!`
+            ? `And the correct answer is... ${current.correct}!`
             : config.style === 'adventure'
-              ? `You made it! ${current.correct} is the answer. ${move}!`
-              : `The correct answer is ${current.correct}. ${move}.`;
+              ? `You made it! ${current.correct} is the answer.`
+              : `The correct answer is ${current.correct}.`;
         if (config.speakA === 'all' && current.explain) t += ' ' + current.explain;
         return t;
       }
@@ -1475,7 +1603,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         ]),
       );
       const active = () => !['intro', 'finish'].includes(phase);
-      const moving = () => phaseInfo[phase]?.moving;
+      const moving = () => active() && (config.pace === 'continuous' || phaseInfo[phase].moving);
       const metres = () => Math.round(worldZ) + ' m';
       function setText(id, value) {
         const el = $(id);
@@ -1490,6 +1618,10 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         $(el).hidden = yes;
       }
       function updateIntro() {
+        $('instructions').textContent =
+          config.pace === 'continuous'
+            ? 'Keep running while you listen and choose. Wait for MOVE NOW to show your answer. Watch the traps to see which choice survives!'
+            : 'Run in place. Stop and think. When the countdown ends, commit to your movement. Watch the trap course to see which choice survives!';
         // Estimate only on the intro. Actual text is measured at display time.
         const longCards = bank.filter(
           (row) =>
@@ -1526,6 +1658,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
           status = paused ? 'Paused' : label + ' · question ' + (qIndex + 1) + ' of ' + queue.length;
         }
         $('status').textContent = status;
+        syncMusic();
         notices();
       }
       function reset() {
@@ -1581,6 +1714,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       }
       function start() {
         if (!['intro', 'finish'].includes(phase)) return;
+        if (config.music !== 'off') enableAudio();
         clearNarration();
         voiceWarning = '';
         queue = config.order === 'shuffle' ? shuffled(bank) : [...bank];
@@ -1713,6 +1847,12 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         });
         hide('outcomes', false);
       }
+      function updateThinkPrompt() {
+        $('prompt').textContent =
+          config.pace === 'continuous'
+            ? 'Keep running. Choose your answer.'
+            : 'Stay still. Choose your answer.';
+      }
       function setPhase(p) {
         const keepAnswer = (p === 'run' || (p === 'finish' && !paused)) && narration?.kind === 'answer';
         if (!keepAnswer) clearNarration();
@@ -1734,7 +1874,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         }
         if (p === 'think') {
           $('timerLabel').textContent = 'THINK';
-          $('prompt').textContent = 'Stay still. Choose your answer.';
+          updateThinkPrompt();
         }
         if (p === 'act') {
           $('timerLabel').textContent = 'MOVE';
@@ -1784,6 +1924,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       function togglePause() {
         if (['intro', 'finish'].includes(phase)) return;
         paused = !paused;
+        if (!paused && config.music !== 'off') enableAudio();
         sceneDirty = true;
         last = performance.now();
         if (paused) pauseSpeech();
@@ -1902,6 +2043,8 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
           raw = nextRaw;
           bank = rows;
           config = next;
+          if (active() && config.music !== 'off') enableAudio();
+          else audioWarning = '';
           savePreferences();
           dismissSettings();
           if (!active() || changedBank) {
@@ -1909,6 +2052,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
             return;
           }
           syncObstacle(previous);
+          if (phase === 'think') updateThinkPrompt();
           if (config.cameraMode === 'fixed') {
             cameraX = 0;
             cameraY = EYE_HEIGHT;
@@ -2535,14 +2679,11 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       function simulate(seconds) {
         const epsilon = 1e-9;
         while (seconds > epsilon && active() && !paused) {
-          if (phase === 'think' && narration) {
-            speechTick(seconds);
-            updateCamera(seconds);
-            break;
-          }
+          // Listening holds only the question timer. The road can keep moving.
+          const listening = phase === 'think' && narration !== null;
           const remaining = Math.max(0, duration() - phaseTime);
-          const dt = Math.min(seconds, holdReview() ? Infinity : remaining);
-          phaseTime += dt;
+          const dt = Math.min(seconds, listening || holdReview() ? Infinity : remaining);
+          if (!listening) phaseTime += dt;
           elapsed += dt;
           speechTick(dt);
           if (moving()) {
@@ -2557,7 +2698,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
           } else updateCamera(dt);
           seconds -= dt;
           if (phase === 'reveal' && phaseTime > 0.25 && !$('flash').hidden) hide('flash', true);
-          if (phaseTime + epsilon >= duration() && !holdReview()) advance();
+          if (!listening && phaseTime + epsilon >= duration() && !holdReview()) advance();
         }
         updateClock();
         hud();

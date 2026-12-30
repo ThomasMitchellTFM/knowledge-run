@@ -396,3 +396,113 @@ test('missing voices, fullscreen notices, restart confirmation and tab suspensio
   await p.keyboard.press('r');
   assert.equal(await p.evaluate(() => phase), 'intro');
 });
+
+test('continuous running moves through speech and both choice phases, without an early obstacle', async (t) => {
+  const p = await game(t, { setup: fakeSpeech });
+  await p.click('#settingsBtn');
+  await p.selectOption('#pace', 'continuous');
+  await p.selectOption('#speakQ', 'all');
+  await p.click('#applyTop');
+  await p.reload();
+  assert.match(await p.textContent('#instructions'), /Keep running/);
+  await p.click('#heroStart');
+  const states = await p.evaluate(() => {
+    const points = [];
+    const sample = () =>
+      points.push([phase, Math.round(worldZ * 10) / 10, Math.round(phaseTime * 10) / 10, !!obstacle]);
+    simulate(4.5);
+    sample();
+    togglePause();
+    simulate(1);
+    sample();
+    togglePause();
+    for (let i = 0; i < 30 && narration; i++) spoken.at(-1).onend();
+    simulate(5.5);
+    sample();
+    simulate(0.5);
+    sample();
+    return points;
+  });
+  assert.deepEqual(states, [
+    ['think', 76.5, 0, false],
+    ['think', 76.5, 0, false],
+    ['act', 170, 0.5, false],
+    ['challenge', 178.5, 0, true],
+  ]);
+  await p.keyboard.press('r');
+  await p.click('#heroStart');
+  await p.keyboard.press('n');
+  assert.match(await p.textContent('#prompt'), /Keep running/);
+  await p.click('#settingsBtn');
+  await p.selectOption('#pace', 'stop');
+  await p.click('#applyTop');
+  assert.match(await p.textContent('#prompt'), /Stay still/);
+  assert.equal(
+    await p.evaluate(() => {
+      const z = worldZ;
+      simulate(2);
+      return worldZ === z;
+    }),
+    true,
+  );
+});
+
+test('the answer and replay speak only the answer and optional explanation for every style', async (t) => {
+  const p = await game(t, { setup: fakeSpeech });
+  const lines = await p.evaluate(() => {
+    bank = parseTSV('Name a colour.\tBlue\tPear\tCat\tChair\tLike the sky.');
+    start();
+    const lines = [];
+    for (const style of Object.keys(STYLES)) {
+      config.style = style;
+      for (const mode of ['answer', 'all']) {
+        config.speakA = mode;
+        setPhase('reveal');
+        replayVoice();
+        const words = narration.parts.join(' ');
+        if (!words.includes('Blue') || words.includes('Like the sky') !== (mode === 'all'))
+          throw Error(words);
+        lines.push(words);
+      }
+    }
+    return lines;
+  });
+  assert.doesNotMatch(lines.join(' '), /\b(jump|duck|left|right)\b/i);
+});
+
+test('music is opt-in, loops, lowers under speech, pauses and stops with the lesson', async (t) => {
+  const p = await game(t, { setup: fakeSpeech });
+  assert.equal(await p.evaluate(() => !!audioContext), false);
+  await p.click('#settingsBtn');
+  await p.selectOption('#music', 'medium');
+  await p.selectOption('#speakQ', 'question');
+  await p.click('#applyTop');
+  await p.reload();
+  await p.click('#heroStart');
+  await p.waitForFunction(() => audioContext.state === 'running' && musicGain.gain.value > 0.25);
+  const track = await p.evaluate(() => {
+    const samples = backingTrack.getChannelData(0);
+    let peak = 0;
+    for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+    window.originalTrack = musicSource;
+    return [musicSource.loop, peak > 0.1 && peak <= 1, backingTrack.duration];
+  });
+  assert.deepEqual(track, [true, true, 16]);
+  await p.keyboard.press('n');
+  await p.waitForFunction(() => musicGain.gain.value < 0.1);
+  await p.evaluate(() => {
+    for (let i = 0; i < 10 && narration; i++) spoken.at(-1).onend();
+  });
+  await p.waitForFunction(() => musicGain.gain.value > 0.25);
+  assert.equal(await p.evaluate(() => musicSource === originalTrack), true);
+  await p.click('#settingsBtn');
+  assert.equal(await p.evaluate(() => !musicSource && musicOffset > 0), true);
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => !!musicSource), true);
+  await p.keyboard.press('Space');
+  assert.equal(await p.evaluate(() => !!musicSource), false);
+  await p.keyboard.press('Space');
+  assert.equal(await p.evaluate(() => !!musicSource), true);
+  await p.keyboard.press('r');
+  assert.equal(await p.evaluate(() => !musicSource && musicOffset === 0), true);
+});
