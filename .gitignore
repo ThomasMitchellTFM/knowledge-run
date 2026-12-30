@@ -1,0 +1,6 @@
+# Private lesson exports, local recordings and credentials
+*.kr-script.json
+*.kr-voice.json
+.kr-clips/
+.env
+__pycache__/

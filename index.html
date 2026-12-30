@@ -465,6 +465,28 @@
       .feedback.error {
         color: #ffc0a8;
       }
+      .pack {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin: 12px 0;
+      }
+      .pack .actions {
+        margin: 8px 0;
+      }
+      .pack .feedback {
+        overflow-wrap: anywhere;
+      }
+      .pack summary {
+        cursor: pointer;
+        color: #9ce4ff;
+      }
+      .pack a {
+        color: #9ce4ff;
+      }
+      .pack code {
+        overflow-wrap: anywhere;
+      }
       .dialog .close {
         float: right;
       }
@@ -653,7 +675,7 @@
         <div class="brand">
           KNOWLEDGE
           <b>RUN</b>
-          <span style="font-size: 10px; color: #95adbf; letter-spacing: 0">V3.2</span>
+          <span style="font-size: 10px; color: #95adbf; letter-spacing: 0">V3.3</span>
         </div>
         <button id="startBtn" class="primary">Start</button>
         <button id="pauseBtn" disabled>Pause</button>
@@ -869,6 +891,31 @@
             </label>
           </div>
           <h3 style="margin: 18px 0 4px">Announcer</h3>
+          <section class="pack" aria-labelledby="packTitle">
+            <strong id="packTitle">ElevenLabs · Offline voice pack</strong>
+            <p>Open a pack to load a lesson and its recordings. You can replay it offline.</p>
+            <details class="small">
+              <summary>How to make a pack</summary>
+              <p>
+                Choose what to read below and export a voice script. Save the
+                <a href="tools/elevenlabs_pack.py" download>Python helper</a>
+                in the same folder. In that folder, run
+              </p>
+              <code>python3 elevenlabs_pack.py lesson.kr-script.json</code>
+              <p>
+                Enter your voice ID and API key in the terminal when prompted. Generating new clips sends
+                the lines to ElevenLabs and uses credits. Open the resulting .kr-voice.json here and
+                apply the changes. Reopen it after a page reload.
+              </p>
+            </details>
+            <div class="actions">
+              <button id="scriptBtn">Export voice script</button>
+              <button id="packBtn">Open voice pack</button>
+              <input id="packFile" type="file" hidden accept=".json,application/json" />
+              <button id="clearPackBtn" hidden>Use browser voices</button>
+            </div>
+            <div class="feedback" id="packInfo" role="status"></div>
+          </section>
           <div class="settings">
             <label>
               Read questions
@@ -955,9 +1002,9 @@
             travels straight ahead through the course. The approach setting is time to the centre of the
             obstacle. By default, answer speech continues during the next run until a new question
             interrupts it. The course keeps moving during longer reviews. Order and movement distribution
-            apply to the next course. Online voices may need internet. No additional voice service is
-            bundled. Click Apply changes to save; settings and the question bank are remembered in this
-            browser when local storage is available.
+            apply to the next course. Online browser voices may need internet. Click Apply changes to
+            save. Settings and the question bank are remembered in this browser when local storage is
+            available.
           </p>
           <div class="feedback" id="feedback" role="status"></div>
           <div class="actions">
@@ -1141,7 +1188,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
 
       // Preferences. The form defines the allowed ranges and choices for both
       // stored settings and live edits. Voice lists may load asynchronously.
-      const STORAGE_KEY = 'knowledge-run-v3.2';
+      const STORAGE_KEY = 'knowledge-run-v3.3';
       const timingIds = { run: 'runSec', think: 'thinkSec', act: 'actSec', reveal: 'revealSec' };
       const control = (k) => $(timingIds[k] || k);
       const keys = Object.keys(DEFAULTS);
@@ -1169,7 +1216,13 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       function restorePreferences() {
         let haveBank = false,
           haveConfig = false;
-        for (const key of [STORAGE_KEY, 'knowledge-run-v3.1', 'knowledge-run-v3', 'knowledge-run-v2']) {
+        for (const key of [
+          STORAGE_KEY,
+          'knowledge-run-v3.2',
+          'knowledge-run-v3.1',
+          'knowledge-run-v3',
+          'knowledge-run-v2',
+        ]) {
           let data;
           try {
             data = localStorage.getItem(key);
@@ -1330,9 +1383,104 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         }
       }
 
+      // A script is plain text. Only the optional local Python helper sees
+      // the key. Imported clips stay in memory and never enter localStorage.
+      let voicePack = null,
+        draftPack = null,
+        packLoadId = 0;
+      function voiceScript(tsv, settings) {
+        const rows = parseTSV(tsv);
+        const { speakQ, speakA, style } = settings;
+        const lines = new Set();
+        for (const row of rows) {
+          if (speakQ !== 'off') {
+            const choices = [row.correct, ...row.wrong];
+            for (const line of questionParts(row, choices, speakQ === 'all', style)) lines.add(line);
+          }
+          if (speakA !== 'off') {
+            for (const line of answerParts(row, speakA === 'all', style)) lines.add(line);
+          }
+        }
+        if (!lines.size) throw Error('Turn on Read questions or Read answers first.');
+        return { format: 'kr-script-v1', tsv, settings: { speakQ, speakA, style }, lines: [...lines] };
+      }
+      function readPack(data, name) {
+        const { format, tsv, settings, clips } = data;
+        if (
+          format !== 'kr-voice-v1' ||
+          typeof tsv !== 'string' ||
+          !clips ||
+          !['speakQ', 'speakA', 'style'].every((k) => validSetting(k, settings?.[k]))
+        ) {
+          throw Error('Open the generated .kr-voice.json file, not the script.');
+        }
+        const script = voiceScript(tsv, settings);
+        const recordings = new Map();
+        for (const line of script.lines) {
+          const mp3 = clips[line];
+          if (typeof mp3 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(mp3))
+            throw Error('The pack is missing a recording. Generate it again from the script.');
+          recordings.set(line, mp3);
+        }
+        return { name, tsv, settings: script.settings, recordings };
+      }
+      function packStatus(message, error = false) {
+        $('clearPackBtn').hidden = !draftPack;
+        for (const id of ['voiceScope', 'voice', 'answerVoice', 'style', 'pitch'])
+          $(id).disabled = !!draftPack;
+        updateVoices();
+        $('packInfo').classList.toggle('error', error);
+        $('packInfo').textContent =
+          message ||
+          (draftPack
+            ? draftPack.name +
+              ' · Reopen this pack after reloading the page. Browser voices are the fallback.'
+            : 'Using browser voices. No API key needed in the game.');
+      }
+      $('scriptBtn').onclick = () => {
+        try {
+          const script = voiceScript($('tsv').value, readForm());
+          download('lesson.kr-script.json', JSON.stringify(script, null, 2), 'application/json');
+          packStatus('Exported ' + script.lines.length + ' unique lines. No credits used.');
+        } catch (e) {
+          packStatus(e.message, true);
+        }
+      };
+      $('packBtn').onclick = () => $('packFile').click();
+      $('packFile').onchange = async () => {
+        const file = $('packFile').files[0];
+        if (!file) return;
+        const loadId = ++packLoadId;
+        $('packFile').value = '';
+        packStatus('Opening recordings…');
+        try {
+          if (file.size > 100 * 1024 * 1024) throw Error('Pack exceeds 100 MB. Use a smaller bank.');
+          const text = await file.text();
+          if (loadId !== packLoadId) return;
+          const pack = readPack(JSON.parse(text), file.name);
+          if (previewing) stopSpeech();
+          draftPack = pack;
+          $('tsv').value = pack.tsv;
+          for (const [key, value] of Object.entries(pack.settings)) control(key).value = value;
+          packStatus(
+            pack.name + ' · ' + pack.recordings.size + ' recordings. Click Apply changes to use them.',
+          );
+        } catch (e) {
+          if (loadId === packLoadId)
+            packStatus(e instanceof SyntaxError ? 'Invalid JSON voice pack.' : e.message, true);
+        }
+      };
+      $('clearPackBtn').onclick = () => {
+        packLoadId++;
+        if (previewing) stopSpeech();
+        draftPack = null;
+        packStatus();
+      };
+
       const synth = window.speechSynthesis;
       let narration = null,
         speechToken = 0,
+        recordedSource = null,
         speechUtterance = null,
         previewing = false;
       function voices(scope = config.voiceScope) {
@@ -1377,14 +1525,22 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
           }
           sel.value = selected;
         }
-        $('voiceInfo').textContent = vs.length
-          ? `${vs.length} English voice(s) available (${vs.filter((v) => v.localService).length} local).`
-          : 'No English voice found for this setting. Try all voices or install an English voice.';
+        $('voiceInfo').textContent = draftPack
+          ? 'Playing recorded lines. Voice and style are set when you create the pack.'
+          : vs.length
+            ? `${vs.length} English voice(s) available (${vs.filter((v) => v.localService).length} local).`
+            : 'No English voice found for this setting. Try all voices or install an English voice.';
       }
       let previewTimer;
       function stopSpeech() {
         clearTimeout(previewTimer);
         speechToken++;
+        if (recordedSource) {
+          recordedSource.onended = null;
+          recordedSource.stop();
+          recordedSource.disconnect();
+          recordedSource = null;
+        }
         speechUtterance = null;
         previewing = false;
         if (synth) {
@@ -1403,7 +1559,36 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         calm: { pitch: 1, rate: 0.92 },
         neutral: { pitch: 1, rate: 1 },
       };
-      function speakText(text, uri, rate, onDone, settings = config) {
+      async function speakText(text, uri, rate, onDone, settings = config, pack = voicePack) {
+        if (pack) {
+          const token = ++speechToken;
+          const recording = pack.recordings.get(text);
+          if (recording && audioContext) {
+            try {
+              const bytes = Uint8Array.from(atob(recording), (char) => char.charCodeAt(0));
+              const buffer = await audioContext.decodeAudioData(bytes.buffer);
+              // Pause, skip or a new preview can supersede an in-flight decode.
+              if (token !== speechToken) return;
+              const source = audioContext.createBufferSource();
+              source.buffer = buffer;
+              source.playbackRate.value = rate;
+              source.connect(audioContext.destination);
+              source.onended = () => {
+                source.disconnect();
+                if (token !== speechToken) return;
+                recordedSource = null;
+                onDone(true);
+              };
+              source.start();
+              recordedSource = source;
+              return;
+            } catch {
+              if (token !== speechToken) return;
+            }
+          }
+          voiceWarning = 'Recording unavailable. Trying a local browser voice.';
+          settings = { ...settings, voiceScope: 'local' };
+        }
         const voice = chooseVoice(uri, settings.voiceScope);
         if (!voice || !window.SpeechSynthesisUtterance) {
           voiceWarning = 'Narration unavailable: no eligible English voice.';
@@ -1438,22 +1623,24 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
           onDone(false);
         }
       }
-      function answerText() {
-        let t =
-          config.style === 'energetic'
-            ? `And the correct answer is... ${current.correct}!`
-            : config.style === 'adventure'
-              ? `You made it! ${current.correct} is the answer.`
-              : `The correct answer is ${current.correct}.`;
-        if (config.speakA === 'all' && current.explain) t += ' ' + current.explain;
-        return t;
+      function answerParts(row, all, style) {
+        const ending = /[.!?]$/.test(row.correct) ? '' : style === 'energetic' ? '!' : '.';
+        const correct = row.correct + ending;
+        const line =
+          style === 'energetic'
+            ? `And the correct answer is... ${correct}`
+            : style === 'adventure'
+              ? `You made it! The answer is ${correct}`
+              : `The correct answer is ${correct}`;
+        return all && row.explain ? [line, row.explain] : [line];
       }
 
       // Speech runs independently of rendering. Only question speech holds the
       // thinking clock. A pause repeats just the current sentence or option.
-      function questionParts(all) {
-        const parts = [(config.style === 'energetic' ? 'Ready? ' : '') + current.q];
-        if (all) parts.push(...options.map((a, i) => MOVES[i].name + '. ' + a));
+      function questionParts(row, choices, all, style) {
+        const parts = [(style === 'energetic' ? 'Ready? ' : '') + row.q];
+        // Record the four labels separately so every shuffle reuses the same audio.
+        if (all) choices.forEach((a, i) => parts.push(MOVES[i].name + '.', a));
         return parts;
       }
       function beginNarration() {
@@ -1484,13 +1671,13 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         let parts, kind;
         if (phase === 'think' && (replay || config.speakQ !== 'off')) {
           kind = 'question';
-          parts = questionParts(config.speakQ === 'all');
+          parts = questionParts(current, options, config.speakQ === 'all', config.style);
           $('timerLabel').textContent = 'LISTEN';
         } else if (phase === 'reveal' && (replay || config.speakA !== 'off')) {
           kind = 'answer';
-          parts = [answerText()];
+          parts = answerParts(current, config.speakA === 'all', config.style);
         } else return;
-        if (typeof Intl.Segmenter === 'function') {
+        if (!voicePack && typeof Intl.Segmenter === 'function') {
           const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
           parts = parts
             .flatMap((s) => Array.from(segmenter.segment(s), (x) => x.segment.trim()))
@@ -1535,6 +1722,20 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       updateVoices(config.voiceScope, true);
       function previewVoice(answer) {
         stopSpeech();
+        let text = answer
+          ? 'And the correct answer is... Earth! Earth is our home planet. Nice work!'
+          : 'Ready to run? Which planet is our home? Jump, Earth. Duck, Mars. Left, Venus. Right, Jupiter.';
+        if (draftPack) {
+          const first = parseTSV(draftPack.tsv)[0];
+          text = answer
+            ? answerParts(first, false, draftPack.settings.style)[0]
+            : questionParts(first, [], false, draftPack.settings.style)[0];
+          if (!draftPack.recordings.has(text)) {
+            $('voiceInfo').textContent = 'This type of narration was off when the script was exported.';
+            return;
+          }
+          enableAudio();
+        }
         previewing = true;
         voiceWarning = '';
         previewTimer = setTimeout(() => {
@@ -1548,9 +1749,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         };
         const uri = answer ? $('answerVoice').value || $('voice').value : $('voice').value;
         speakText(
-          answer
-            ? 'And the correct answer is... Earth! Earth is our home planet. Nice work!'
-            : 'Ready to run? Which planet is our home? Jump, Earth. Duck, Mars. Left, Venus. Right, Jupiter.',
+          text,
           uri,
           Number($('rate').value),
           (ok) => {
@@ -1559,6 +1758,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
             $('voiceInfo').textContent = ok ? 'Voice preview complete.' : voiceWarning;
           },
           settings,
+          draftPack,
         );
       }
       $('voiceTest').onclick = () => previewVoice(false);
@@ -1714,7 +1914,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       }
       function start() {
         if (!['intro', 'finish'].includes(phase)) return;
-        if (config.music !== 'off') enableAudio();
+        if (config.music !== 'off' || voicePack) enableAudio();
         clearNarration();
         voiceWarning = '';
         queue = config.order === 'shuffle' ? shuffled(bank) : [...bank];
@@ -1924,7 +2124,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       function togglePause() {
         if (['intro', 'finish'].includes(phase)) return;
         paused = !paused;
-        if (!paused && config.music !== 'off') enableAudio();
+        if (!paused && (config.music !== 'off' || voicePack)) enableAudio();
         sceneDirty = true;
         last = performance.now();
         if (paused) pauseSpeech();
@@ -1959,6 +2159,8 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         sceneDirty = true;
         refreshButtons();
         $('tsv').value = raw;
+        draftPack = voicePack;
+        packStatus();
         for (const k of keys)
           control(k).value = k === 'reflex' ? (config.reflex ? 'on' : 'off') : config[k];
         updateVoices(config.voiceScope, true);
@@ -1969,6 +2171,8 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         $('settings').querySelector('.dialog').scrollTop = 0;
       }
       function dismissSettings() {
+        packLoadId++;
+        draftPack = null;
         if (previewing) stopSpeech();
         hide('settings', true);
         for (const el of $('shell').children) el.inert = false;
@@ -2040,10 +2244,12 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
             next = readForm();
           const changedBank = nextRaw !== raw;
           const previous = config;
+          const packChanged = voicePack !== draftPack;
+          voicePack = draftPack;
           raw = nextRaw;
           bank = rows;
           config = next;
-          if (active() && config.music !== 'off') enableAudio();
+          if (active() && (config.music !== 'off' || voicePack)) enableAudio();
           else audioWarning = '';
           savePreferences();
           dismissSettings();
@@ -2068,7 +2274,7 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
             'pitch',
             'rate',
           ];
-          if (speechKeys.some((k) => previous[k] !== config[k])) {
+          if (packChanged || speechKeys.some((k) => previous[k] !== config[k])) {
             clearNarration();
             voiceWarning = '';
             if (phase === 'think') $('timerLabel').textContent = 'THINK';
@@ -2083,12 +2289,21 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
         }
       }
 
+      function detachPack() {
+        packLoadId++;
+        if (!draftPack) return;
+        if (previewing) stopSpeech();
+        draftPack = null;
+        packStatus('Bank changed. Using browser voices until you open a matching pack.');
+      }
+      $('tsv').addEventListener('input', detachPack);
       $('file').addEventListener('change', async () => {
         const f = $('file').files[0];
         if (!f) return;
         try {
           const text = await f.text(),
             b = parseTSV(text);
+          detachPack();
           $('tsv').value = text;
           feedback(`${b.length} questions loaded from ${f.name}. Click Apply to use them.`);
         } catch (e) {
@@ -2099,20 +2314,22 @@ Which planet do we live on?\tEarth\tMars\tVenus\tJupiter\tEarth is our home plan
       });
       $('loadFileBtn').onclick = () => $('file').click();
       $('sampleBtn').onclick = () => {
+        detachPack();
         $('tsv').value = SAMPLE;
         feedback('Sample quiz restored in editor. Click Apply to use it.');
       };
+      function download(filename, content, type) {
+        const u = URL.createObjectURL(new Blob([content], { type: type + ';charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
+      }
       $('downloadBtn').onclick = () => {
         try {
           parseTSV($('tsv').value);
-          const u = URL.createObjectURL(
-              new Blob([$('tsv').value], { type: 'text/tab-separated-values;charset=utf-8' }),
-            ),
-            a = document.createElement('a');
-          a.href = u;
-          a.download = 'knowledge-run-questions.tsv';
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(u), 1000);
+          download('knowledge-run-questions.tsv', $('tsv').value, 'text/tab-separated-values');
           feedback('Question bank exported.');
         } catch (e) {
           feedback(e.message, true);

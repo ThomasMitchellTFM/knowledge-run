@@ -506,3 +506,105 @@ test('music is opt-in, loops, lowers under speech, pauses and stops with the les
   await p.keyboard.press('r');
   assert.equal(await p.evaluate(() => !musicSource && musicOffset === 0), true);
 });
+
+// A quarter second of blank MPEG-1 Layer III frames. Exercise Chromium's
+// actual decoder, without paid calls, a microphone or checked-in recordings.
+function blankMp3() {
+  const frame = Buffer.alloc(417);
+  frame.writeUInt32BE(0xfffb9000);
+  return Buffer.concat(Array(10).fill(frame)).toString('base64');
+}
+test('offline pack export, import, shuffled playback, pause, replay, finish and cancellation', async (t) => {
+  const p = await game(t, { setup: fakeSpeech });
+  const row = 'Pick a colour.\tPurple\tOak\tGlass\tCat\tPurple is a colour.';
+  await p.click('#settingsBtn');
+  await p.fill('#tsv', row);
+  await p.selectOption('#speakQ', 'all');
+  await p.selectOption('#speakA', 'all');
+  const download = p.waitForEvent('download');
+  await p.click('#scriptBtn');
+  const script = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+  assert.equal(script.format, 'kr-script-v1');
+  assert.equal(script.lines.length, 11);
+  const mp3 = blankMp3();
+  const pack = {
+    format: 'kr-voice-v1',
+    tsv: script.tsv,
+    settings: script.settings,
+    clips: Object.fromEntries(script.lines.map((line) => [line, mp3])),
+  };
+  const load = async (data) =>
+    p.setInputFiles('#packFile', {
+      name: 'test.kr-voice.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await load(script);
+  await p.waitForSelector('#packInfo.error');
+  assert.equal(await p.evaluate(() => draftPack), null);
+  await load(pack);
+  await p.waitForFunction(() => draftPack !== null);
+  await p.click('#voiceTest');
+  await p.waitForFunction(() => !previewing);
+  assert.equal(await p.textContent('#voiceInfo'), 'Voice preview complete.');
+  await p.click('#applyBtn');
+  assert.equal(
+    await p.evaluate(() => localStorage.getItem(STORAGE_KEY)).then((s) => s.includes(mp3)),
+    false,
+  );
+  await p.click('#heroStart');
+  await p.keyboard.press('n');
+  await p.waitForFunction(() => !!recordedSource);
+  assert.deepEqual(
+    await p.evaluate(() => narration.parts.slice(1)),
+    await p.evaluate(() => options.flatMap((a, i) => [MOVES[i].name + '.', a])),
+  );
+  await p.keyboard.press('Space');
+  assert.equal(await p.evaluate(() => !recordedSource && paused), true);
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => !narration);
+  assert.equal(await p.evaluate(() => spoken.length), 0);
+  await p.evaluate(() => {
+    simulate(7.8);
+    replayVoice();
+  });
+  assert.deepEqual(await p.evaluate(() => narration.parts), [
+    'And the correct answer is... Purple!',
+    'Purple is a colour.',
+  ]);
+  await p.waitForFunction(() => !narration);
+  assert.equal(await p.evaluate(() => spoken.length), 0);
+  await p.keyboard.press('n');
+  assert.equal(await p.evaluate(() => phase), 'finish');
+  await p.click('#settingsBtn');
+  await p.click('#clearPackBtn');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => !!voicePack), true);
+  await p.click('#settingsBtn');
+  await p.click('#clearPackBtn');
+  await p.click('#applyTop');
+  assert.equal(await p.evaluate(() => !!voicePack), false);
+});
+
+test('cancelled decode stays silent and damaged recordings fall back to browser speech', async (t) => {
+  const p = await game(t, { setup: fakeSpeech });
+  await p.evaluate(() => {
+    config.speakQ = 'question';
+    const line = questionParts(bank[0], [], false, config.style)[0];
+    voicePack = { recordings: new Map([[line, 'AAAA']]) };
+    config.order = 'original';
+    start();
+    advance();
+    advance();
+  });
+  await p.waitForTimeout(120);
+  assert.equal(await p.evaluate(() => spoken.length), 0);
+  await p.evaluate(() => setPhase('think'));
+  await p.waitForFunction(() => spoken.length > 0);
+  assert.match(await p.evaluate(() => voiceWarning), /Recording unavailable/);
+  await p.evaluate(() => {
+    for (let i = 0; i < 4 && narration; i++) spoken.at(-1).onend();
+    simulate(1);
+  });
+  assert.equal(await p.evaluate(() => phaseTime), 1);
+});

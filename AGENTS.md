@@ -21,3 +21,4 @@ Run the Playwright regression suite with `CHROMIUM_PATH=/usr/bin/chromium node -
 - For import changes, load a bundled TSV through **Questions & settings**, apply changes, and check the question count. Verify a row with duplicate answers triggers a validation error.
 - For layout or controls, check projector-sized and narrow windows, keyboard shortcuts, and pause/resume. Keep questions and all four choices legible.
 - For narration changes, verify play still works with speech turned off.
+- For the optional ElevenLabs helper, run `python3 -m unittest discover -s tests`. Keep credentials and generated lesson audio out of the repository.

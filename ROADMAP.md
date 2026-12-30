@@ -15,6 +15,13 @@ Keep the teacher in control on a single classroom display. Students respond phys
 
 The teacher chose to keep the existing settings editor visibility (F01) and fixed-camera barrier visuals (F03). Both are intentional.
 
+## V3.3 · Classroom audio and continuous running
+
+- Add optional continuous movement during questions, choices, thinking and commitment.
+- Keep movement cues in the choices and omit them from spoken reviews.
+- Support offline ElevenLabs voice packs prepared privately by the teacher.
+- Add original background music that lowers during speech and pauses with the game.
+
 ## Phase 2 · Lesson preparation and teacher controls
 
 Deferred ideas, subject to classroom feedback.
