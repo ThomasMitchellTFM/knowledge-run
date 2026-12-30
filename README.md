@@ -104,6 +104,17 @@ Question and answer speech are independent. The thinking countdown waits for the
 | After timer and speech | The answer stays visible until both have finished. |
 | On Next phase | The answer stays visible until the teacher presses N or clicks Next phase. |
 
+### Use your ElevenLabs account directly
+
+On the teacher computer, run `python3 tools/elevenlabs_game.py` from this checkout. The server reads `ELEVENLABS_API_KEY` or prompts privately. Use a key with **Voices read** and **Text to speech** access. Run with `--list-voices` to check voice names without generating audio.
+
+1. Open `http://127.0.0.1:8765/` on the same computer. Keep the terminal open.
+2. In **Questions & settings**, load the questions, choose what to read, click **Load account voices**, and select a voice.
+3. Click **Prepare narration**. Review the line and character counts before confirming. Each uncached line goes to ElevenLabs and uses credits. Closing settings stops further requests after the current one.
+4. Preview the voice and click **Apply changes**. Use **Save offline copy** before closing settings if you want a portable pack for GitHub Pages or another computer.
+
+The local server keeps the key outside the page. It caches clips privately under `.kr-clips`. Stop it with Ctrl+C. The public GitHub Pages version and standalone HTML support saved packs and browser voices. They cannot access a secret in your cloud development environment.
+
 ### ElevenLabs voice packs
 
 With ElevenLabs API access, you can prepare narration before class. This is optional. The browser never needs a key or an ElevenLabs connection. The same pack works from GitHub Pages and from a local copy of the game.

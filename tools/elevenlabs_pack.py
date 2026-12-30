@@ -6,6 +6,8 @@ import base64
 import getpass
 import hashlib
 import http.client
+from urllib.parse import urlencode, urlsplit
+from urllib.request import getproxies, proxy_bypass
 import json
 import os
 from pathlib import Path
@@ -17,9 +19,44 @@ AUDIO_FORMAT = "mp3_44100_128"
 PACK_LIMIT = 100 * 1024 * 1024
 
 
+def connection():
+    host = "api.elevenlabs.io"
+    proxy = urlsplit(getproxies().get("https", ""))
+    if proxy.scheme == "http" and proxy.hostname and not proxy_bypass(host):
+        conn = http.client.HTTPSConnection(proxy.hostname, proxy.port or 80, timeout=60)
+        conn.set_tunnel(host, 443)
+        return conn
+    return http.client.HTTPSConnection(host, timeout=60)
+
+
+def account_voices(key):
+    voices = []
+    query = {"page_size": 100}
+    while True:
+        conn = connection()
+        try:
+            conn.request("GET", "/v2/voices?" + urlencode(query), headers={"xi-api-key": key})
+            response = conn.getresponse()
+            if response.status != 200:
+                raise ValueError(f"Voice list returned HTTP {response.status}. Check Voices read access.")
+            page = json.load(response)
+        finally:
+            conn.close()
+        for item in page["voices"]:
+            voices.append({"id": item["voice_id"], "name": item["name"]})
+        if not page.get("has_more"):
+            return voices
+        query["next_page_token"] = page["next_page_token"]
+
+
+def clip_path(cache, voice, line):
+    identity = json.dumps([MODEL, AUDIO_FORMAT, voice, line]).encode()
+    return cache / (hashlib.sha256(identity).hexdigest() + ".mp3")
+
+
 def synthesize(text, voice, key):
     # Never forward the key to a URL from the input file or follow redirects.
-    conn = http.client.HTTPSConnection("api.elevenlabs.io", timeout=60)
+    conn = connection()
     try:
         conn.request(
             "POST",
@@ -72,10 +109,7 @@ def make_pack(path, voice, dry_run=False):
         raise ValueError("A voice ID is required.")
 
     cache = path.parent / ".kr-clips"
-    files = {}
-    for line in lines:
-        identity = json.dumps([MODEL, AUDIO_FORMAT, voice, line]).encode()
-        files[line] = cache / (hashlib.sha256(identity).hexdigest() + ".mp3")
+    files = {line: clip_path(cache, voice, line) for line in lines}
     pending = [line for line in lines if not files[line].is_file()]
     print(f"{len(lines)} unique lines. {len(pending)} new clips, {sum(map(len, pending))} characters.")
     if dry_run:

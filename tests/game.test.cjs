@@ -608,3 +608,31 @@ test('cancelled decode stays silent and damaged recordings fall back to browser 
   });
   assert.equal(await p.evaluate(() => phaseTime), 1);
 });
+
+test('account voice picker requires confirmation and prepares shuffled narration', async (t) => {
+  const p = await game(t);
+  assert.equal(await p.isVisible('#accountPanel'), false);
+  await p.evaluate(() => ($('accountPanel').hidden = false));
+  await p.route('**/voices', (r) => r.fulfill({ json: [{ name: 'Classroom', id: 'testVoice' }] }));
+  const requests = [];
+  await p.route('**/clip', (r) => {
+    requests.push(r.request().postDataJSON());
+    return r.fulfill({ body: Buffer.from(blankMp3(), 'base64'), contentType: 'audio/mpeg' });
+  });
+  await p.click('#settingsBtn');
+  await p.fill('#tsv', 'Colour?\tRed\tCat\tSky\tGrass');
+  await p.selectOption('#speakQ', 'all');
+  await p.selectOption('#speakA', 'answer');
+  await p.click('#listVoices');
+  await p.waitForSelector('#generateVoice:enabled');
+  p.once('dialog', (d) => d.dismiss());
+  await p.click('#generateVoice');
+  assert.equal(requests.length, 0);
+  p.once('dialog', (d) => d.accept());
+  await p.click('#generateVoice');
+  await p.waitForFunction(() => draftPack !== null);
+  assert.equal(requests.length, 10);
+  assert.ok(requests.every((r) => r.voice === 'testVoice'));
+  await p.click('#applyBtn');
+  assert.equal(await p.evaluate(() => voicePack.name), 'Classroom');
+});
